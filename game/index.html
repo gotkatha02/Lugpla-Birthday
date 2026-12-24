@@ -24,6 +24,7 @@
 
 <nav id="hud" hidden>
   <button id="btn-cal" class="pbtn"><i class="ic" data-icon="calendar"></i><span id="date-label"></span></button>
+  <button id="btn-home" class="pbtn" aria-label="กลับบ้าน" title="กลับบ้าน (H)" hidden><i class="ic" data-icon="home"></i></button>
   <span class="grow"></span>
   <button id="btn-swap" class="pbtn" aria-label="สลับตัวละคร" title="สลับตัวละคร (Q)"><i class="ic" data-icon="swap"></i></button>
   <button id="btn-snd" class="pbtn" aria-label="เปิดหรือปิดเสียง" title="เสียง (M)"><i class="ic" data-icon="sound"></i></button>
@@ -60,6 +61,13 @@
     <b id="cal-month"></b>
     <div id="cal-grid"></div>
     <div id="cal-list"></div>
+  </article>
+</div>
+
+<div id="places" class="modal" role="dialog" aria-modal="true" aria-label="ไปที่ไหนกันดี" hidden>
+  <article class="card cal">
+    <header><h2>ไปที่ไหนกันดี</h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
+    <div id="places-list"></div>
   </article>
 </div>
 
