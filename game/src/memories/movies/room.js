@@ -1,10 +1,10 @@
-// A trip to the cinema. movieMemory() builds one date: the lobby, tickets, poster and
-// theatre doors are shared, `extras` belong to that film.
+// A trip to the cinema. movieMemory() builds one date: the cinema, tickets, poster
+// and seats are shared, `extras` belong to that film.
 import { C, R, P, box, line, ellipse, poly, glow, rng, art } from '../christmas/px.js';
 import { PAL } from '../../art/palette.js';
 import { HEROES, hero, centipede } from './films.js';
 import { cinemaScene, corn } from './scene.js';
-import { ENTRANCE, lobbyFor } from './lobby.js';
+import { SCREEN, SEATS, cinemaFor } from './place.js';
 
 const shadow = (ctx, x, y, rx, ry) => ellipse(ctx, x, y, rx, ry, PAL.shadow);
 const photo = (name) => new URL(`./photos/${name}.jpg`, import.meta.url).href;
@@ -71,11 +71,15 @@ export function drawHeroes(ctx, x, y, t) {
 export function movieMemory(m) {
   const scene = cinemaScene(m);
   return {
-    id: m.id, date: m.date, title: m.title, theme: 'cinema', place: lobbyFor(m),
+    id: m.id, date: m.date, title: m.title, theme: 'cinema', place: cinemaFor(m),
     objects: [
       {
-        id: `${m.id}-door`, label: 'เข้าโรงดูหนัง', ...ENTRANCE, sortY: 0, solid: false, draw() {},
+        id: `${m.id}-seats`, label: 'ที่นั่งคู่ของเรา', ...SEATS, sortY: 0, solid: false, draw() {},
         inspect: { scene },
+      },
+      {
+        id: `${m.id}-screen`, label: 'จอหนัง', ...SCREEN, sortY: 0, solid: false, draw() {},
+        inspect: { title: 'จอหนัง', text: 'หนังกำลังจะเริ่มแล้ว ไปนั่งที่นั่งคู่แถวหลังสุดกัน', scene, sceneLabel: 'นั่งดูด้วยกัน' },
       },
       {
         id: `${m.id}-tickets`, label: 'ตั๋วหนังคู่', x: 305, y: 91, w: 34, h: 20, sortY: 136, solid: false,
@@ -87,7 +91,7 @@ export function movieMemory(m) {
         inspect: { title: 'เคาน์เตอร์ป๊อปคอร์น', text: 'พนักงานวันนี้คือเจ้าแมวที่บ้าน ป๊อปคอร์นคั่วใหม่ๆ หยิบไปกินในโรงได้เลย' },
       },
       {
-        id: `${m.id}-poster`, label: 'โปสเตอร์หนัง', x: 304, y: 13, w: 58, h: 72, sortY: 0, solid: false, draw() {},
+        id: `${m.id}-poster`, label: 'โปสเตอร์หนัง', x: 304, y: 31, w: 40, h: 54, sortY: 0, solid: false, draw() {},
         inspect: { title: 'โปสเตอร์หนัง', text: m.signText },
       },
       ...m.extras.map((o) => ({ ...o, id: `${m.id}-${o.id}` })),
