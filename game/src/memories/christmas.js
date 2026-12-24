@@ -2,7 +2,7 @@
 import { scene } from './christmas/scene.js';
 import { unwrapScene, drawRibbonBox } from './christmas/unwrap.js';
 import { factoryLayers } from './christmas/factory.js';
-import { drawMiniGift, drawBigTree, drawPresents, drawStockings, drawFlags, drawTrain, drawLetter, drawCocoa } from './christmas/room.js';
+import { drawMiniGift, drawBigTree, drawPresents, drawStockings, drawFlags, drawTrain, drawCocoa } from './christmas/room.js';
 
 export default {
   id: 'christmas',
@@ -24,12 +24,7 @@ export default {
       draw(ctx, t) { drawRibbonBox(ctx, this.x, this.y, t); },
       inspect: { scene: unwrapScene },
     },
-    {
-      id: 'xmas-letter', label: 'จดหมายคริสต์มาส', x: 236, y: 130, w: 24, h: 16, sortY: 161, solid: false,
-      draw(ctx, t) { drawLetter(ctx, this.x, this.y, t); },
-      // PLACEHOLDER: waiting for got's own words.
-      inspect: { title: 'จดหมายคริสต์มาส', text: '[ข้อความตัวอย่าง รอเจ้าของเขียนเอง]\nตรงนี้จะเป็นข้อความคริสต์มาสถึงแฟน' },
-    },
+    // got's Christmas letter goes here once they send the words (drawLetter in christmas/room.js paints it).
     {
       id: 'xmas-tree', label: 'ต้นคริสต์มาส', x: 307, y: 18, w: 62, h: 104, solid: true, collider: { x: 320, y: 112, w: 36, h: 14 }, sortY: 122,
       draw(ctx, t) { drawBigTree(ctx, this.x, this.y, t); },
