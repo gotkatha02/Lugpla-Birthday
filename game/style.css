@@ -17,6 +17,8 @@ button{font:inherit;font-weight:700;color:inherit;cursor:pointer;touch-action:ma
 #screen{display:block;width:100%;height:100%;image-rendering:auto}
 #screen.crisp{image-rendering:pixelated}
 
+body:not(.wide) #scene-close{top:-60px}
+
 /* pixel-stepped frame: 4 offset shadows give notched corners */
 .pbtn{--b:3px;border:0;background:var(--paper);padding:6px 12px;min-height:44px;min-width:44px;margin:var(--b);
   box-shadow:0 calc(-1*var(--b)) var(--edge),0 var(--b) var(--edge),calc(-1*var(--b)) 0 var(--edge),var(--b) 0 var(--edge),inset 0 calc(-1*var(--b)) var(--paper2);
@@ -37,7 +39,7 @@ button{font:inherit;font-weight:700;color:inherit;cursor:pointer;touch-action:ma
   box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}
 #scene-close{position:absolute;right:6px;top:6px;z-index:2}
 #caption{color:#fff6e0;text-align:center;padding:10px 20px;max-width:36rem;min-height:3.4em;font-size:1.05rem;text-wrap:balance;white-space:pre-line}
-body.wide #caption{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));min-height:0;background:#1d1430e6}
+body.wide #caption{position:absolute;pointer-events:none;bottom:calc(10px + env(safe-area-inset-bottom));min-height:0;background:#1d1430e6}
 
 #pad{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:440px;padding:22px 30px 0}
 #stick{width:124px;height:124px;position:relative;touch-action:none;background:#ffffff14;
@@ -91,4 +93,12 @@ figcaption{min-height:1.7em}
 .leaf span{line-height:1.2}
 #toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);padding:8px 18px;font-weight:700;text-align:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge)}
 @media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,660px);display:grid;grid-template-columns:1.5fr 1fr;align-content:start}.cal header{grid-column:1/-1}.cal .nav{grid-column:1}#cal-grid{grid-column:1}#cal-list{grid-column:2;grid-row:2/4;align-content:start}#title h1{font-size:2.2rem}#cal-grid span,#cal-grid button{min-height:28px}#hud .pbtn{min-height:44px}}
+@media (max-height:480px) and (orientation:landscape){
+  /* The room fills the height, so controls move into the side margins. */
+  #btn-cal{flex-direction:column;gap:0;padding:4px 6px}#btn-cal span{font-size:10px;line-height:1.3;width:46px;white-space:normal;text-align:center}
+  #hud{align-items:flex-start}#btn-swap{order:2}#btn-snd{position:absolute;right:8px;top:66px}
+  #photo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin:0}#photo .nav{display:contents}
+  #photo img{grid-column:2;grid-row:1;height:58vh}#prev{grid-column:1;grid-row:1}#next{grid-column:3;grid-row:1}
+  #count{grid-column:2;grid-row:3;line-height:1.3}#photo figcaption{grid-column:2;grid-row:2;min-height:0}
+}
 @media (prefers-reduced-motion:reduce){.card,#cal-grid button{animation:none}}

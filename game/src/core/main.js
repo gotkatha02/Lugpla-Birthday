@@ -3,16 +3,12 @@ import { World, frameOf } from './world.js';
 import { icon } from './icons.js';
 import * as audio from './audio.js';
 import * as ui from './ui.js';
-import * as placeholder from './placeholder.js';
+import * as house from '../art/house.js';
+import * as characters from '../art/characters.js';
 
 const W = 480, H = 270, { $ } = ui, { sfx } = audio;
-const orElse = (p, fallback) => p.catch((e) => { console.error('using placeholder:', e); return fallback; });
-const [house, characters, loaded] = await Promise.all([
-  orElse(import('../art/house.js'), placeholder.house),
-  orElse(import('../art/characters.js'), placeholder.characters),
-  loadMemories(),
-]);
-const memories = loaded.length ? loaded : [placeholder.memory];
+const memories = await loadMemories();
+if (!memories.length) { $('start').textContent = 'โหลดไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'; throw new Error('no memories loaded'); }
 
 /* ---- state ---- */
 const world = new World(house);
@@ -206,7 +202,7 @@ screen.addEventListener('pointerdown', (e) => {
   // Smallest match wins, so a little thing in front of a big one can still be picked.
   const hit = objects.filter((o) => inside(p, o.hit || o, o.hit ? 0 : 5)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
   if (!hit && inside(p, body(c), 2)) { hearts(c); sfx('pop'); return; }
-  if (hit) world.walkTo((x, y) => { const d = world.distance(hit, x, y); return Math.max(d, 10) + Math.abs(hit.x + hit.w / 2 - x) * 0.1; }, () => {
+  if (hit) world.walkTo((x, y) => { const d = world.distance(hit, x, y), behind = hit.y + hit.h > house.FLOOR.y && y < hit.y + hit.h ? 24 : 0; return Math.max(d, 10) + behind + Math.abs(hit.x + hit.w / 2 - x) * 0.1; }, () => {
     if (world.distance(hit) < 40) inspect(hit);
   });
   else world.walkTo((x, y) => Math.hypot(x - p.x, y - p.y));
