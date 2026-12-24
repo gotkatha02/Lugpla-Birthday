@@ -33,6 +33,13 @@ const SONGS = {
   // "Jingle Bells", public domain
   christmas: { bpm: 108, lead: parse('E5:2 E5:2 E5:4 E5:2 E5:2 E5:4 E5:2 G5:2 C5:3 D5 E5:8 F5:2 F5:2 F5:3 F5 F5:2 E5:2 E5:2 E5 E5 E5:2 D5:2 D5:2 E5:2 D5:4 G5:4 G5:3 F5 E5:2 D5:2 C5:2 D5:2 E5:2 C5:2 D5 E5 F5 D5 E5:3 D5 C5:2 B4:2 C5:4 -:4'),
     bass: arp(['C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'F2,C3,A3', 'F2,C3,A3', 'C3,G3,E4', 'C3,G3,E4', 'D3,A3,F4', 'D3,A3,F4', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4']) },
+  // The movie nights: a sleepy waltz at home, then one loop for each mood on the screen (all original)
+  cinema: { bpm: 96, lead: parse('E5:2 G5:2 B5:2 A5:4 G5:2 E5:2 G5:2 D5:2 E5:6 C5:2 E5:2 A5:2 G5:4 E5:2 D5:2 F5:2 A5:2 G5:6 E5:2 G5:2 C6:2 B5:4 A5:2 A5:2 G5:2 E5:2 F5:6 D5:2 F5:2 A5:2 G5:2 E5:2 D5:2 C5:6 -:6'),
+    bass: parse('C3:2 G3:2 E4:2 C3:2 G3:2 E4:2 A2:2 E3:2 C4:2 A2:2 E3:2 C4:2 F2:2 C3:2 A3:2 C3:2 G3:2 E4:2 G2:2 D3:2 B3:2 G2:2 D3:2 B3:2 C3:2 G3:2 E4:2 E3:2 B3:2 G4:2 A2:2 E3:2 C4:2 F2:2 C3:2 A3:2 G2:2 D3:2 B3:2 G2:2 D3:2 B3:2 C3:2 G3:2 E4:2 C3:2 G3:2 E4:2') },
+  horror: { bpm: 84, lead: parse('A4:4 -:2 E5:2 D#5:6 -:2 A4:4 -:2 F5:2 E5:6 -:2 C5:3 B4:3 A4:2 G#4:6 -:2 D5:2 C5:2 B4:2 G#4:2 A4:6 -:2'),
+    bass: arp(['A2,E3,C4', 'A2,D#3,C4', 'A2,E3,C4', 'A2,F3,C4', 'A2,E3,C4', 'A2,D#3,C4', 'F2,C3,A3', 'E2,B2,G#3', 'D3,A3,F4', 'D3,A3,F4', 'E2,B2,G#3', 'E2,B2,G#3', 'F2,C3,A3', 'E2,B2,G#3', 'A2,E3,C4', 'A2,E3,C4']) },
+  heroes: { bpm: 126, lead: parse('D5:3 A4 D5:2 F5:2 E5:3 C5 E5:4 F5:3 D5 F5:2 A5:2 G5:6 -:2 A5:3 F5 A5:2 C6:2 Bb5:3 G5 Bb5:4 A5:2 G5:2 F5:2 E5:2 D5:6 -:2'),
+    bass: arp(['D3,A3,D3', 'D3,A3,F3', 'C3,G3,C3', 'C3,G3,E3', 'Bb2,F3,D3', 'Bb2,F3,D3', 'C3,G3,E3', 'C3,G3,E3', 'F2,C3,A2', 'F2,C3,A2', 'G2,D3,Bb2', 'G2,D3,Bb2', 'A2,E3,C#3', 'A2,E3,C#3', 'D3,A3,F3', 'D3,A3,D3']) },
   // "We Wish You a Merry Christmas", traditional, for the music box in the Christmas memory
   musicbox: { bpm: 150, soft: true, bass: [], lead: parse('D5:2 G5:2 G5 A5 G5 F#5 E5:2 E5:2 E5:2 A5:2 A5 B5 A5 G5 F#5:2 D5:2 D5:2 B5:2 B5 C6 B5 A5 G5:2 E5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 D5:2 G5:2 G5:2 G5:2 F#5:4 F#5:2 G5:2 F#5:2 E5:2 D5:4 A5:2 B5:2 A5:2 G5:2 D6:2 D5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 -:4') },
 };

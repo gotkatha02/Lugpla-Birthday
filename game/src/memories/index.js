@@ -1,6 +1,9 @@
 // The list of memories. To add one: create <name>.js here and add a line below.
 const LOADERS = [
   () => import('./birthday.js'),
+  () => import('./movie-resident-evil.js'),
+  () => import('./movie-inherit.js'),
+  () => import('./movie-avengers.js'),
   () => import('./christmas.js'),
 ];
 
