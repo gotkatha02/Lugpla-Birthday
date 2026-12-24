@@ -23,7 +23,8 @@ export const COLLIDERS = [
   { id: 'kitchen',     x: 374, y: 96,  w: 98, h: 14 },
   { id: 'coffeeTable', x: 232, y: 146, w: 52, h: 14 },
   { id: 'diningTable', x: 358, y: 196, w: 92, h: 24 },
-  { id: 'plantLeft',   x: 14,  y: 236, w: 22, h: 14 },
+  { id: 'plantLeft',   x: 19,  y: 240, w: 22, h: 14 },
+  { id: 'plantRight',  x: 441, y: 244, w: 22, h: 14 },
 ];
 
 // Space kept empty for memory objects.
@@ -40,5 +41,5 @@ export const SLOTS = {
   frontRight:  { kind: 'floor', cx: 316, baseY: 236, w: 56, h: 60 },
   coffeeTable: { kind: 'top',   cx: 258, baseY: 146, w: 46, h: 40, sortY: 161 },
   diningTable: { kind: 'top',   cx: 404, baseY: 206, w: 52, h: 52, sortY: 221 },
-  nightstand:  { kind: 'top',   cx: 111, baseY: 92,  w: 10, h: 12, sortY: 111 },
+  nightstand:  { kind: 'top',   cx: 109, baseY: 92,  w: 8,  h: 12, sortY: 111 },
 };
