@@ -99,7 +99,7 @@ $('cal-prev').onclick = () => page(-12);
 $('cal-next').onclick = () => page(12);
 
 /* ---- the front door: every place we have been, or everything on one day ---- */
-export function openPlaces(list, now, pick, heading = 'ไปที่ไหนกันดี') {
+export function openPlaces(list, now, pick, heading = 'ไปที่ไหนกันดี', first = null) {
   $('places').setAttribute('aria-label', heading); $('places').querySelector('h2').textContent = heading;
   const button = (x) => {
     const b = Object.assign(document.createElement('button'), { className: `pbtn${x === now ? ' now' : ''}` }), t = document.createElement('span');
@@ -112,7 +112,14 @@ export function openPlaces(list, now, pick, heading = 'ไปที่ไหน�
     const h = Object.assign(document.createElement('h3'), { textContent: `${MONTHS[ym.slice(5) - 1]} ${+ym.slice(0, 4) + 543}` });
     return [h, ...list.filter((x) => x.date.startsWith(ym)).map(button)];
   }) : [list.map(button)];
-  $('places-list').replaceChildren(...groups.flat());
+  const kids = groups.flat();
+  // Somewhere without a date, such as the village, goes on top.
+  if (first) {
+    const b = Object.assign(document.createElement('button'), { className: 'pbtn first' }), t = document.createElement('span');
+    t.append(first.name, Object.assign(document.createElement('small'), { textContent: first.note }));
+    b.append(t); b.onclick = () => { hide(true); first.go(); }; kids.unshift(b);
+  }
+  $('places-list').replaceChildren(...kids);
   $('places-months').hidden = !long;
   $('places-months').replaceChildren(...(long ? months.map((ym, i) => {
     const b = Object.assign(document.createElement('button'), { className: 'has', textContent: SHORT[ym.slice(5) - 1] });

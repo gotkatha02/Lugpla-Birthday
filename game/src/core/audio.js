@@ -91,6 +91,7 @@ const FX = {
   open: () => run(['C5', 'E5', 'G5'], 0.05, 'square', 0.05),
   close: () => run(['G5', 'C5'], 0.06, 'square', 0.045),
   pop: () => tone('sine', 300, ac.currentTime, 0.12, 0.2, master, 900),
+  meow: () => { tone('triangle', 620, ac.currentTime, 0.16, 0.12, master, 980); tone('triangle', 960, ac.currentTime + 0.13, 0.3, 0.12, master, 520); },
   sparkle: () => run(['E6', 'G6', 'B6', 'E7'], 0.06, 'triangle', 0.09),
   warp: () => { tone('sawtooth', 110, ac.currentTime, 0.9, 0.05, master, 1200); run(['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], 0.11, 'triangle', 0.09); },
   bells: () => run(['G6', 'C7', 'G6', 'C7', 'E7', 'C7'], 0.13, 'sine', 0.11),

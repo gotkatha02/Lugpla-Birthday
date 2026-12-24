@@ -1,5 +1,5 @@
 // Walking, collisions, path finding and the partner who follows along.
-const CELL = 8, ROWS = 34, SPEED = 78;
+const CELL = 8, BLOCK = 64, SPEED = 78;
 const HALF_W = 7, FOOT_H = 5;
 
 export class World {
@@ -11,11 +11,17 @@ export class World {
 
   /** Moves both characters into a room: the house, or a place that a memory brings along. */
   enter(room, objects) {
-    this.room = room; this.cols = Math.ceil((room.width || 480) / CELL);
+    this.room = room; this.cols = Math.ceil((room.width || 480) / CELL); this.rows = Math.ceil((room.height || 270) / CELL);
+    this.speed = SPEED * (room.speed || 1);
     this.solids = [...room.COLLIDERS];
     for (const o of objects) {
       if (o.collider) this.solids.push(o.collider);
       else if (o.solid) this.solids.push({ x: o.x, y: o.y + o.h - 10, w: o.w, h: 10 });
+    }
+    // Large maps hold hundreds of colliders, so look them up by block instead of testing them all.
+    this.blocks = new Map();
+    for (const c of this.solids) for (let r = Math.floor((c.y - 8) / BLOCK); r <= (c.y + c.h + 8) / BLOCK; r++) for (let q = Math.floor((c.x - 8) / BLOCK); q <= (c.x + c.w + 8) / BLOCK; q++) {
+      const k = r * 1000 + q; if (!this.blocks.has(k)) this.blocks.set(k, []); this.blocks.get(k).push(c);
     }
     const { SPAWN } = room, s = this.nearestFree(SPAWN);
     Object.assign(this.player, s, { dir: SPAWN.dir || 'down', moving: false });
@@ -27,7 +33,7 @@ export class World {
   free(x, y) {
     const f = this.room.FLOOR;
     if (x - HALF_W < f.x || x + HALF_W > f.x + f.w || y - FOOT_H < f.y || y > f.y + f.h) return false;
-    return !this.solids.some((c) => x + HALF_W > c.x && x - HALF_W < c.x + c.w && y > c.y && y - FOOT_H < c.y + c.h);
+    return !this.blocks.get(Math.floor(y / BLOCK) * 1000 + Math.floor(x / BLOCK))?.some((c) => x + HALF_W > c.x && x - HALF_W < c.x + c.w && y > c.y && y - FOOT_H < c.y + c.h);
   }
 
   cell(i) { return { x: (i % this.cols) * CELL + CELL / 2, y: ((i / this.cols) | 0) * CELL + CELL / 2 }; }
@@ -35,7 +41,7 @@ export class World {
   nearestFree(p) {
     let best = p, bd = Infinity;
     if (this.free(p.x, p.y)) return { x: p.x, y: p.y };
-    for (let i = 0; i < this.cols * ROWS; i++) {
+    for (let i = 0; i < this.cols * this.rows; i++) {
       const c = this.cell(i), d = Math.hypot(c.x - p.x, c.y - p.y);
       if (d < bd && this.free(c.x, c.y)) { bd = d; best = c; }
     }
@@ -50,12 +56,12 @@ export class World {
 
   /** Walks to the reachable spot that scores lowest. */
   walkTo(score, onArrive = null) {
-    const p = this.player, prev = new Int32Array(this.cols * ROWS).fill(-2);
+    const p = this.player, prev = new Int32Array(this.cols * this.rows).fill(-2);
     const queue = [];
     // Start from every cell in a straight line of sight, since the player is rarely on the grid.
     const sc = Math.floor(p.x / CELL), sr = Math.floor(p.y / CELL);
     for (let r = sr - 1; r <= sr + 1; r++) for (let c = sc - 1; c <= sc + 1; c++) {
-      if (r < 0 || c < 0 || r >= ROWS || c >= this.cols) continue;
+      if (r < 0 || c < 0 || r >= this.rows || c >= this.cols) continue;
       const i = r * this.cols + c, q = this.cell(i);
       if (this.free(q.x, q.y) && this.clear(p, q)) { prev[i] = -1; queue.push(i); }
     }
@@ -66,7 +72,7 @@ export class World {
       const c = i % this.cols, r = (i / this.cols) | 0;
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const nc = c + dc, nr = r + dr, j = nr * this.cols + nc;
-        if (nc < 0 || nr < 0 || nc >= this.cols || nr >= ROWS || prev[j] !== -2) continue;
+        if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || prev[j] !== -2) continue;
         const n = this.cell(j);
         if (this.free(n.x, n.y) && this.clear(q, n)) { prev[j] = i; queue.push(j); }
       }
@@ -101,7 +107,7 @@ export class World {
     for (const o of objects) {
       const d = this.distance(o);
       if (d >= 30) continue;
-      const s = d + Math.abs(o.x + o.w / 2 - this.player.x) * 0.15;
+      const s = d + Math.abs(o.x + o.w / 2 - this.player.x) * 0.15 + (o.yields || 0);
       if (s < bs) { bs = s; best = o; }
     }
     return best;
@@ -114,7 +120,7 @@ export class World {
 
   update(dt, ax, ay) {
     const p = this.player;
-    let left = SPEED * dt;
+    let left = this.speed * dt;
     const before = { x: p.x, y: p.y };
     if (ax || ay) {
       this.stop();
@@ -145,7 +151,7 @@ export class World {
     let rest = 0, q = b;
     for (const s of this.trail) { rest += Math.hypot(s.x - q.x, s.y - q.y); q = s; }
     const gap = b.moving ? 24 : 32;
-    let left = rest > gap ? Math.min(SPEED * dt * (rest > 60 ? 1.35 : 1), rest - 23) : 0, walked = 0;
+    let left = rest > gap ? Math.min(this.speed * dt * (rest > 60 ? 1.35 : 1), rest - 23) : 0, walked = 0;
     while (left > 0 && this.trail.length) {
       const s = this.trail[0], d = Math.hypot(s.x - b.x, s.y - b.y);
       if (d > 0.5) aim(b, s.x - b.x, s.y - b.y);

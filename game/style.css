@@ -103,6 +103,7 @@ figcaption{min-height:1.7em}
 /* The door's list scrolls by itself, so its months stay in reach. */
 .card.list{display:flex;overflow:hidden}
 #places-list{overflow:auto;grid-auto-rows:max-content;touch-action:pan-y;min-height:0;position:relative}
+#places-list .first{background:var(--paper2);grid-column:1/-1}
 #places-list h3{font-size:1rem;line-height:1.4;padding:4px 6px 0}
 #warp-title{white-space:pre-line}
 #toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);padding:8px 18px;font-weight:700;text-align:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge)}
