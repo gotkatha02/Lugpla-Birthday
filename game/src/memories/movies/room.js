@@ -1,13 +1,28 @@
 // A trip to the cinema. movieMemory() builds one date: the cinema, tickets, poster
 // and seats are shared, `extras` belong to that film.
-import { C, R, P, box, line, ellipse, poly, glow, rng, art } from '../christmas/px.js';
+import { C, R, P, box, line, ellipse, poly, glow, bake, rng, art } from '../christmas/px.js';
 import { PAL } from '../../art/palette.js';
 import { HEROES, hero, centipede } from './films.js';
-import { cinemaScene, corn } from './scene.js';
+import { cinemaScene, corn, ticket } from './scene.js';
 import { SCREEN, SEATS, cinemaFor } from './place.js';
 
 const shadow = (ctx, x, y, rx, ry) => ellipse(ctx, x, y, rx, ry, PAL.shadow);
-const photo = (name) => new URL(`./photos/${name}.jpg`, import.meta.url).href;
+
+/* ---- the pair of tickets up close, on a table with something from that day ---- */
+const VW = 190, VH = 304, ZOOM = 3;
+function keepsake(m) {
+  const small = bake(VW, VH, (ctx) => {
+    const [wall, stripe, top, vein] = m.table;
+    R(ctx, 0, 0, VW, 60, wall); for (let x = 0; x < VW; x += 12) R(ctx, x, 0, 5, 60, stripe);
+    const r = rng(9); for (let i = 0; i < 26; i++) { const x = r() * VW, y = 4 + r() * 34; ellipse(ctx, x, y, 2, 2, stripe); P(ctx, x, y, i % 3 ? C.y1 : C.y3); }
+    R(ctx, 0, 59, VW, 1, C.ink); R(ctx, 0, 60, VW, VH - 60, top); R(ctx, 0, 60, VW, 2, C.i3);
+    for (let i = 0; i < 20; i++) { const x = r() * VW, y = 66 + r() * 230; line(ctx, x, y, x + 14 + r() * 30, y + 4 + r() * 10, vein); }
+    m.keepsake(ctx);
+    ctx.save(); ctx.globalAlpha = 0.25; R(ctx, 13, 81, 150, 112, C.ink); R(ctx, 32, 192, 150, 104, C.ink); ctx.restore();
+    ctx.drawImage(ticket(m, m.ticket.seats[0]), 10, 77); ctx.drawImage(ticket(m, m.ticket.seats[1]), 29, 184);
+  });
+  return bake(VW * ZOOM, VH * ZOOM, (ctx) => ctx.drawImage(small, 0, 0, VW * ZOOM, VH * ZOOM)).toDataURL();
+}
 
 /* ---- tickets on the stand by the doors: 34x20 ---- */
 function drawTickets(ctx, x, y, t) {
@@ -70,6 +85,7 @@ export function drawHeroes(ctx, x, y, t) {
 /* ---- one date ---- */
 export function movieMemory(m) {
   const scene = cinemaScene(m);
+  let picture;
   return {
     id: m.id, date: m.date, title: m.title, theme: 'cinema', place: cinemaFor(m),
     objects: [
@@ -84,7 +100,7 @@ export function movieMemory(m) {
       {
         id: `${m.id}-tickets`, label: 'ตั๋วหนังคู่', x: 305, y: 91, w: 34, h: 20, sortY: 136, solid: false,
         draw(ctx, t) { drawTickets(ctx, this.x, this.y, t); },
-        inspect: { title: m.title, text: m.details, images: [{ src: photo(m.photo), caption: '' }], scene, sceneLabel: 'เข้าโรงดูหนัง' },
+        inspect: { title: m.title, text: m.details, get images() { return [picture ||= keepsake(m)]; }, scene, sceneLabel: 'เข้าโรงดูหนัง' },
       },
       {
         id: `${m.id}-counter`, label: 'เคาน์เตอร์ป๊อปคอร์น', x: 14, y: 50, w: 140, h: 70, sortY: 0, solid: false, draw() {},
