@@ -4,6 +4,7 @@
 @font-face{font-family:Mali;font-weight:700;font-display:swap;src:url(fonts/mali-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2010-2027}
 :root{--night:#1d1430;--night2:#2a1d42;--paper:#fff3dc;--paper2:#f3dcb6;--ink:#43293a;--edge:#43293a;--accent:#e8697d;--accent2:#b9405a;--gold:#ffce7a}
 body[data-theme=christmas]{--night:#10231f;--night2:#183530;--accent:#cf3f3f;--accent2:#8e2530;--gold:#ffd77a}
+body[data-theme=valentine]{--night:#2a1430;--night2:#3d1d3c;--accent:#d64c68;--accent2:#9c3f5a}
 body[data-theme=birthday]{--night:#2b1a38;--night2:#3b2549;--accent:#ee7f95;--accent2:#b9506c}
 body[data-theme=cinema]{--night:#1a1230;--night2:#271a42;--accent:#c23a42;--accent2:#8a2233}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
