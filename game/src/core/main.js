@@ -44,7 +44,7 @@ function layout() {
   document.body.classList.toggle('wide', wide);
   $('pad').hidden = !(touch.matches && started && !scene);
   // Portrait phones: the room fills the height it can get and the camera pans sideways.
-  let s = wide || scene ? Math.min(w / W, h / H) : Math.min(w / 280, (h * 0.62) / H);
+  let s = wide || scene ? Math.min(w / W, h / H) : Math.min(w / 240, (h * 0.62) / H);
   const whole = Math.floor(s * dpr) / dpr;
   const crisp = whole / s > 0.9;
   if (crisp) s = whole;
@@ -204,7 +204,7 @@ screen.addEventListener('pointerdown', (e) => {
   const p = toWorld(e), c = world.buddy;
   const body = (o) => ({ x: o.x - 11, y: o.y - 36, w: 22, h: 38 });
   // Smallest match wins, so a little thing in front of a big one can still be picked.
-  const hit = objects.filter((o) => inside(p, o, 5)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+  const hit = objects.filter((o) => inside(p, o.hit || o, o.hit ? 0 : 5)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
   if (!hit && inside(p, body(c), 2)) { hearts(c); sfx('pop'); return; }
   if (hit) world.walkTo((x, y) => { const d = world.distance(hit, x, y); return Math.max(d, 10) + Math.abs(hit.x + hit.w / 2 - x) * 0.1; }, () => {
     if (world.distance(hit) < 40) inspect(hit);

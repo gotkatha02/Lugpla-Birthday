@@ -90,5 +90,5 @@ figcaption{min-height:1.7em}
 .leaf strong{font-size:4rem;line-height:1.25}
 .leaf span{line-height:1.2}
 #toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);padding:8px 18px;font-weight:700;text-align:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge)}
-@media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,640px)}#cal-grid span,#cal-grid button{min-height:28px}#hud .pbtn{min-height:44px}}
+@media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,660px);display:grid;grid-template-columns:1.5fr 1fr;align-content:start}.cal header{grid-column:1/-1}.cal .nav{grid-column:1}#cal-grid{grid-column:1}#cal-list{grid-column:2;grid-row:2/4;align-content:start}#title h1{font-size:2.2rem}#cal-grid span,#cal-grid button{min-height:28px}#hud .pbtn{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.card,#cal-grid button{animation:none}}

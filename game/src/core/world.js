@@ -24,7 +24,7 @@ export class World {
   spawn() {
     const s = this.nearestFree(this.house.SPAWN);
     Object.assign(this.player, s, { dir: 'down', moving: false });
-    const b = this.nearestFree({ x: s.x - 22, y: s.y });
+    const b = this.nearestFree(this.house.SPAWN.partner || { x: s.x - 22, y: s.y });
     Object.assign(this.buddy, b, { dir: 'down', moving: false });
     this.path = []; this.trail = [{ ...b }, { ...s }];
   }
@@ -100,10 +100,10 @@ export class World {
 
   /** The object to inspect from here: closest one, preferring what the player faces. */
   nearest(objects) {
-    let best = null, bs = 26;
+    let best = null, bs = 34;
     for (const o of objects) {
       const d = this.distance(o);
-      if (d >= 24) continue;
+      if (d >= 30) continue;
       const s = d + Math.abs(o.x + o.w / 2 - this.player.x) * 0.15;
       if (s < bs) { bs = s; best = o; }
     }
