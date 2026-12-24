@@ -60,7 +60,7 @@ function safely(key, fn) {
   try { fn(); } catch (e) { if (!failed.has(key)) { failed.add(key); console.error('draw failed:', key, e); } }
   g.restore();
 }
-function person(c) { characters.drawCharacter(g, c.who, c.dir, frameOf(c), Math.round(c.x), Math.round(c.y), time); }
+function person(c) { characters.drawCharacter(g, c.who, c.dir, frameOf(c), Math.round(c.x), Math.round(c.y), time, memory.outfit?.[c.who]); }
 
 function drawWorld() {
   const th = theme();
