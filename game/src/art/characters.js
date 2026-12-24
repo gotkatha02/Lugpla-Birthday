@@ -288,6 +288,10 @@ const OUTFITS = {
   seaHer: { top: ['#a99a63', '#cdbd7e', '#f4ecbd', '#fdf9da'], leg: ['#8d8b9e', '#b9bdc8', '#dfe3e4', '#f7f7f0'], polo: true, badge: '#e6d99e', cap: true },
   // the evening of the mirror photo: charcoal top, open navy shirt
   mirrorHer: { top: ['#1f1e27', '#2c2b35', '#4c4b56', '#62616b'], polo: true, badge: '#dbe0e2' },
+  // days at home: black and cream tie-dye, and the red and olive shirts of the tree evening
+  tieDye: { top: ['#17151f', '#2b2830', '#4a444a', '#cdb79a'], leg: ['#17151f', '#1f1d28', '#2e2c38', '#3d3a48'], polo: true, badge: '#cdb79a' },
+  treeHer: { top: ['#7d2138', '#a82a42', '#d8405a', '#ee6a78'], polo: true, badge: '#d8405a' },
+  treeMe: { top: ['#28301c', '#3c4628', '#58643a', '#76824e'], leg: ['#17151f', '#1f1d28', '#2e2c38', '#3d3a48'], polo: true, badge: '#58643a' },
 };
 
 export function drawCharacter(ctx, who, dir, frame = 0, x = 0, y = 0, t = 0, outfit = null) {
