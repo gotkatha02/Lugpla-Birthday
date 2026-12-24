@@ -101,12 +101,24 @@ $('cal-next').onclick = () => page(12);
 /* ---- the front door: every place we have been, or everything on one day ---- */
 export function openPlaces(list, now, pick, heading = 'ไปที่ไหนกันดี') {
   $('places').setAttribute('aria-label', heading); $('places').querySelector('h2').textContent = heading;
-  $('places-list').replaceChildren(...list.map((x) => {
+  const button = (x) => {
     const b = Object.assign(document.createElement('button'), { className: `pbtn${x === now ? ' now' : ''}` }), t = document.createElement('span');
     t.append(x.place?.name || 'ที่บ้าน', Object.assign(document.createElement('small'), { textContent: `${x.title} · ${dateParts(x.date).short}` }));
     b.append(t); b.onclick = () => { hide(true); if (x !== now) pick(x); else sfx('close'); }; return b;
-  }));
-  show($('places')); sfx('open');
+  };
+  // A long list is split by month, with a row of months to jump to.
+  const months = [...new Set(list.map((x) => x.date.slice(0, 7)))].sort(), long = list.length > 6;
+  const groups = long ? months.map((ym) => {
+    const h = Object.assign(document.createElement('h3'), { textContent: `${MONTHS[ym.slice(5) - 1]} ${+ym.slice(0, 4) + 543}` });
+    return [h, ...list.filter((x) => x.date.startsWith(ym)).map(button)];
+  }) : [list.map(button)];
+  $('places-list').replaceChildren(...groups.flat());
+  $('places-months').hidden = !long;
+  $('places-months').replaceChildren(...(long ? months.map((ym, i) => {
+    const b = Object.assign(document.createElement('button'), { className: 'has', textContent: SHORT[ym.slice(5) - 1] });
+    b.onclick = () => { $('places-list').scrollTop = groups[i][0].offsetTop - $('places-list').offsetTop; sfx('blip'); }; return b;
+  }) : []));
+  show($('places')); sfx('open'); $('places-list').scrollTop = 0;
 }
 
 const side = (by) => { if (open === $('panel')) turn(by); else if (open === $('calendar')) page(by); };

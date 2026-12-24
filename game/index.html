@@ -57,7 +57,7 @@
   <article class="card cal">
     <header><h2>ปฏิทินความทรงจำ</h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
     <div class="nav"><button id="cal-prev" class="pbtn" aria-label="ปีก่อนหน้า">◀</button><b id="cal-year"></b><button id="cal-next" class="pbtn" aria-label="ปีถัดไป">▶</button></div>
-    <div id="cal-months"></div>
+    <div id="cal-months" class="months"></div>
     <b id="cal-month"></b>
     <div id="cal-grid"></div>
     <div id="cal-list"></div>
@@ -65,8 +65,9 @@
 </div>
 
 <div id="places" class="modal" role="dialog" aria-modal="true" aria-label="ไปที่ไหนกันดี" hidden>
-  <article class="card cal">
+  <article class="card cal list">
     <header><h2>ไปที่ไหนกันดี</h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
+    <div id="places-months" class="months" hidden></div>
     <div id="places-list"></div>
   </article>
 </div>
