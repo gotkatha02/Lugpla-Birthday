@@ -11,6 +11,10 @@ const LOADERS = [
   () => import('./movie-avengers.js'),
   () => import('./sea-trip.js'),
   () => import('./mirror-night.js'),
+  () => import('./valentine.js'),
+  () => import('./thai-shirts.js'),
+  () => import('./birthday.js'),
+  () => import('./santa-keyring.js'),
   () => import('./christmas.js'),
 ];
 
