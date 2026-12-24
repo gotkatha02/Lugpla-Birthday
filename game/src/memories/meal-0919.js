@@ -3,12 +3,12 @@ import { mealMemory } from './meals/memory.js';
 import { BOWL } from './meals/food.js';
 
 export default mealMemory({
-  date: '2026-09-19', title: 'แซลมอนดองซีอิ๊ว', theme: 'day', place: ['terrace', 'โต๊ะหลังบ้าน'], time: [16, 7], photos: ['0919-1', '0919-2'],
+  date: '2026-09-19', title: 'แซลมอนดองซีอิ๊ว', theme: 'day', place: ['terrace', 'โต๊ะหลังบ้าน'], time: [16, 7],
   room: { table: { main: 'salmonBox', left: ['cukes', 'seaweed'], right: ['roe', 'salad'] }, menu: ['salmonBox', 'roe', 'cukes', 'seaweed'], floor: 'crackers' },
   text: {
     table: 'แซลมอนดองกล่องใหญ่ กระเทียมกับพริกเต็มกล่อง แตะเพื่อคีบโปะข้าว',
     menu: 'แซลมอนดองซีอิ๊ว ไข่กุ้ง สาหร่าย แตงกวากับผักสด น้ำจิ้มสองสี และข้าวสวย',
-    floorLabel: 'ข้าวตังถุงแดง', floor: 'ข้าวตังหน้าหมูหยอง ถุงเดียวกับในรูป',
+    floorLabel: 'ข้าวตังถุงแดง', floor: 'ข้าวตังหน้าหมูหยอง ของกินเล่นคู่โต๊ะ',
   },
   sceneLabel: 'คีบโปะข้าว',
   scene: {

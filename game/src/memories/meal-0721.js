@@ -2,7 +2,7 @@
 import { mealMemory } from './meals/memory.js';
 
 export default mealMemory({
-  date: '2026-07-21', title: 'ปิ้งย่างกันสองคน', theme: 'evening', place: ['yakiniku', 'ร้านปิ้งย่าง'], time: [17, 59], photos: ['0721-1'],
+  date: '2026-07-21', title: 'ปิ้งย่างกันสองคน', theme: 'evening', place: ['yakiniku', 'ร้านปิ้งย่าง'], time: [17, 59],
   room: { table: { vessel: 'grill', left: ['beefStrips', 'greenSalad'], right: ['tongue', 'porkBelly'] }, menu: ['beefStrips', 'porkBelly', 'tongue', 'onsenEgg'], floor: 'brazier' },
   text: {
     table: 'เตาพร้อมแล้ว แตะเนื้อเพื่อวางลงบนตะแกรง สุกแล้วจะแบ่งใส่ชามให้ทั้งสองคน',

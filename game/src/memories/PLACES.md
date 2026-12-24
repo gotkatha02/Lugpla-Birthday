@@ -19,7 +19,7 @@ music: 'home',                         // optional song name from core/audio.js,
 
 `objects`, `drawBack`, `drawFront`, `outfit` and scenes work as in the house, in room coordinates (x runs from 0 to `width`). A scene's own canvas is still 480x270. The core adds the exit, a home button and the entry in the front door's list. Draw something at `EXIT` that reads as a way out. The house, its door, calendar and furniture are not drawn.
 
-Bake still scenery into an offscreen canvas once, in `preload()` or on first draw. Portrait phones show about 240px of the width, so every stretch of that size needs something to look at.
+Bake still scenery into an offscreen canvas once, in `preload()` or on first draw. The core calls `preload()` when a memory is first visited, not at start-up, so nothing outside the memory may rely on it having run. Portrait phones show about 240px of the width, so every stretch of that size needs something to look at.
 
 ## Several memories on one date
 

@@ -2,12 +2,12 @@
 import { mealMemory } from './meals/memory.js';
 
 export default mealMemory({
-  date: '2026-07-27', title: 'ชาบูหม้อสองน้ำซุป', theme: 'evening', place: ['shabu', 'ร้านชาบู'], time: [19, 0], photos: ['0727-1'],
+  date: '2026-07-27', title: 'ชาบูหม้อสองน้ำซุป', theme: 'evening', place: ['shabu', 'ร้านชาบู'], time: [19, 0],
   room: { table: { vessel: 'shabu', left: ['shabuVeg', 'porkGold'], right: ['eggs', 'beefBlack'] }, menu: ['porkGold', 'beefBlack', 'shabuVeg', 'eggs'], floor: 'veggies' },
   text: {
     table: 'ร้าน Mo-Mo-Paradise น้ำซุปเดือดแล้ว แตะของบนโต๊ะเพื่อจุ่มลงหม้อ',
     menu: 'หมูสไลซ์ เนื้อสไลซ์ ผักรวม ไข่ไก่ ซุปดำกับซุปใสในหม้อเดียวกัน',
-    floorLabel: 'ตะกร้าผัก', floor: 'กวางตุ้ง ข้าวโพดอ่อน แครอท เหมือนจานผักในรูป',
+    floorLabel: 'ตะกร้าผัก', floor: 'กวางตุ้ง ข้าวโพดอ่อน แครอท เตรียมลงหม้อ',
   },
   sceneLabel: 'เริ่มจุ่ม',
   scene: {
