@@ -122,14 +122,10 @@ export function drawPresents(ctx, x, y) {
   gift(ctx, x + 26, y + 12, 11, 8, GIFTS[1][0], C.r4, C.r2);
 }
 
-/* ---- two stockings on a garland: 56x40 ---- */
+/* ---- two stockings: 56x40 ---- */
 export function drawStockings(ctx, x, y, t) {
-  for (let i = 0; i <= 56; i++) {
-    const dy = Math.round(Math.sin((i / 28 % 1) * Math.PI) * 4);
-    R(ctx, x + i, y + dy + 1, 1, 3, C.g1); P(ctx, x + i, y + dy + (i % 3 ? 1 : 0), C.g3); if (i % 4 === 1) P(ctx, x + i, y + dy + 4, C.g2);
-    if (i % 9 === 4) { R(ctx, x + i, y + dy + 2, 2, 2, C.r3); P(ctx, x + i, y + dy + 2, C.r5); }
-    if (i % 9 === 0 && Math.sin(t * 2 + i) > -0.3) { P(ctx, x + i, y + dy + 2, C.y3); glow(ctx, x + i, y + dy + 2, 3, C.y1, 0.14, 2); }
-  }
+  // they hang from the string lights along the ceiling
+  for (const sx of [x + 8, x + 37]) { line(ctx, sx, y + 4, sx, y + 14, C.w1); R(ctx, sx - 1, y + 3, 3, 2, C.r3); }
   const sock = (sx, a, b, d, toy) => {
     const top = y + 6, s = Math.round(Math.sin(t * 1.2 + sx) * 0.6);
     if (toy) { art(ctx, ['.rw.', 'w..r', 'r...', 'w...'], sx + 6 + s, top + 3, { r: C.r3, w: C.c4 }); gift(ctx, sx + 1, top + 5, 6, 5, GIFTS[1][0], C.y2, C.y0); } else art(ctx, ['o.o', 'www', 'wew', 'www'], sx + 3, top + 4, { o: C.w3, w: C.w4, e: C.m0 });
@@ -159,7 +155,6 @@ export function drawFlags(ctx, x, y) {
 /* ---- toy train on an oval track: 84x46 ---- */
 export function drawTrain(ctx, x, y, t) {
   const cx = x + 42, cy = y + 26, rx = 36, ry = 15;
-  shadow(ctx, cx, cy + 2, rx + 4, ry + 3);
   const at = (a, k = 0) => [cx + Math.cos(a) * (rx + k), cy + Math.sin(a) * (ry + k * 0.6)];
   for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, [ax, ay] = at(a, -3), [bx, by] = at(a, 3); line(ctx, ax, ay, bx, by, C.w1); }
   for (const k of [-2, 2]) for (let i = 0; i < 220; i++) { const [ax, ay] = at((i / 220) * Math.PI * 2, k); P(ctx, ax, ay, C.m4); }

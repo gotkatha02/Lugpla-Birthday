@@ -40,7 +40,7 @@ export default {
       inspect: { title: 'ถุงเท้าคู่', text: 'สีแดงข้างหนึ่ง สีเขียวข้างหนึ่ง แขวนไว้คู่กันรอซานต้า' },
     },
     {
-      id: 'xmas-train', label: 'รถไฟของเล่น', x: 50, y: 188, w: 84, h: 46, solid: true, collider: { x: 52, y: 200, w: 80, h: 32 }, sortY: 226,
+      id: 'xmas-train', label: 'รถไฟของเล่น', x: 50, y: 200, w: 84, h: 46, solid: true, collider: { x: 52, y: 212, w: 80, h: 30 }, sortY: 238,
       draw(ctx, t) { drawTrain(ctx, this.x, this.y, t); },
       inspect: { title: 'รถไฟของเล่น', text: 'ปู๊น ปู๊น ขบวนส่งของขวัญวิ่งวนรอบตุ๊กตาหิมะ' },
     },
