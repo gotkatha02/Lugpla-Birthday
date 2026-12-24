@@ -4,7 +4,6 @@ import { movieMemory, drawCase, drawHeroes, ON_TABLE, ON_RUG } from './movies/ro
 export default movieMemory({
   id: 'movie-avengers', date: '2026-12-18', title: 'ดู Avengers: Doomsday ด้วยกัน',
   film: 'doomsday', music: 'heroes', light: '#8fdc78', scary: false, photo: 'avengers',
-  sign: ['AVENGERS:', 'DOOMSDAY'],
   ticket: { movie: 'AVENGERS: DOOMSDAY', date: '18/12/2026', time: '19:10', hall: '1', seats: ['AA2', 'AA1'] },
   details: 'วันศุกร์ที่ 18 ธันวาคม 2569 รอบ 19:10 น.\nโรง 1 ที่นั่ง AA1 กับ AA2',
   signText: 'วันนี้ฉาย Avengers: Doomsday รอบ 19:10 น.',

@@ -4,7 +4,6 @@ import { movieMemory, drawTypewriter, drawHerbs, ON_TABLE, ON_RUG } from './movi
 export default movieMemory({
   id: 'movie-resident-evil', date: '2026-09-26', title: 'ดู Resident Evil ด้วยกัน',
   film: 'residentEvil', music: 'horror', light: '#8fb0e8', scary: true, photo: 'resident-evil',
-  sign: ['NOW SHOWING', 'RESIDENT EVIL'],
   ticket: { movie: 'RESIDENT EVIL', date: '26/09/2026', time: '11:00', hall: '1', seats: ['AA8', 'AA7'] },
   details: 'วันเสาร์ที่ 26 กันยายน 2569 รอบ 11:00 น.\nโรง 1 ที่นั่ง AA7 กับ AA8',
   signText: 'วันนี้ฉาย Resident Evil รอบ 11 โมงเช้า',
