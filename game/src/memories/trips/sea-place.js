@@ -48,7 +48,7 @@ function paintRail(g) {
   for (let i = 0; i < 5; i++) { const x = 62 + i * 73.5; post(g, Math.round(x), 100, 9, 34); ropeWrap(g, Math.round(x), 113, 9, 3); }
   for (const [x, l] of [[216, 10], [218, 13], [220, 9]]) for (let i = 0; i < l; i++) R(g, x + Math.round(Math.sin(i * 0.6 + x)), 123 + i, 1, 1, i % 3 ? '#dcc9ae' : '#8e7768');
 }
-function paintSign(g) { // the way home
+export function paintSign(g) { // the way home
   limb(g, [[19, 3, 2.2], [19, 60, 2.2]], RAMP.wood);
   fill(g, [[2, 10], [31, 10], [37, 19], [31, 28], [2, 28]], RAMP.wood.slice(2, 6), (x, y) => 0.8 - (y - 10) * 0.02 + Math.sin(y * 1.3 + x * 0.1) * 0.1); R(g, 3, 10, 28, 1, RAMP.wood[6]);
   for (let i = 0; i < 6; i++) R(g, 16 - i, 12 + i, i * 2 + 1, 1, '#fffaf0'); R(g, 12, 18, 9, 7, '#fffaf0'); R(g, 15, 20, 3, 5, RAMP.red[3]); R(g, 5, 13, 1, 1, RAMP.wood[1]); R(g, 5, 24, 1, 1, RAMP.wood[1]);

@@ -4,6 +4,8 @@ const LOADERS = [
   () => import('./valentine.js'),
   () => import('./meal-0214.js'),
   () => import('./thai-shirts.js'),
+  () => import('./car-0421.js'),
+  () => import('./car-0501.js'),
   () => import('./meal-0721.js'),
   () => import('./meal-0727.js'),
   () => import('./birthday.js'),
@@ -11,11 +13,14 @@ const LOADERS = [
   () => import('./meal-0919.js'),
   () => import('./movie-resident-evil.js'),
   () => import('./meal-1025.js'),
+  () => import('./tulips-1114.js'),
+  () => import('./tulips-1115.js'),
   () => import('./sea-trip.js'),
   () => import('./movie-inherit.js'),
   () => import('./mirror-night.js'),
   () => import('./santa-keyring.js'),
   () => import('./movie-avengers.js'),
+  () => import('./car-1213.js'),
   () => import('./christmas.js'),
 ];
 
