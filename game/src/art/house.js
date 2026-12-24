@@ -8,7 +8,7 @@ export * from './layout.js';
 const { w: W, h: H } = VIEW;
 // 'day' is the everyday room without its decor, so memory objects have space.
 // 'evening' is the birthday sunset, which has nothing birthday-only painted into it.
-const THEMES = ['home', 'day', 'birthday', 'christmas', 'valentine'];
+const THEMES = ['home', 'day', 'birthday', 'christmas', 'valentine', 'cinema'];
 const norm = (theme) => (theme === 'evening' ? 'birthday' : THEMES.includes(theme) ? theme : 'home');
 const isDay = (th) => th === 'home' || th === 'day';
 // Fabric colour of each theme, for the pieces that change with it.
@@ -96,6 +96,7 @@ function paintSky(g, th) {
     home: ['#7fb4d9', '#93c3e0', '#a9d1e6', '#c1dfea', '#d9ebec'],
     birthday: ['#6c66a3', '#a873a0', '#e08a92', '#f7ab86', '#ffd18f'],
     christmas: ['#161a38', '#1d2448', '#27325c', '#334270', '#445686'],
+    cinema: ['#17163a', '#22204c', '#322c62', '#4a3f7c', '#6a5a96'],
   }[isDay(th) ? 'home' : th];
   const n = bands.length, bh = 40 / n;
   for (let y = 0; y < WIN.h; y++) for (let x = 0; x < WIN.w; x++) {
@@ -103,14 +104,14 @@ function paintSky(g, th) {
     rect(g, bands[Math.max(0, i)], x, y, 1, 1);
   }
   if (th === 'birthday') { ellipse(g, '#ffdd8a', 39, 31, 9, 9); ellipse(g, '#fff2c4', 39, 31, 6, 6); }
-  if (th === 'christmas' || th === 'valentine') {
+  if (th === 'christmas' || th === 'valentine' || th === 'cinema') {
     ellipse(g, '#fff2c4', 43, 11, 6, 6); ellipse(g, '#fdf5e2', 42, 10, 4, 4); rect(g, '#f3dca0', 44, 12, 2, 2);
     for (const [x, y] of [[6, 5], [14, 12], [22, 4], [31, 9], [54, 20], [10, 21], [24, 18], [52, 4]]) rect(g, '#dde3f7', x, y, 1, 1);
   }
   const key = isDay(th) ? 'home' : th;
-  const far = { valentine: '#5c3560', home: '#8fbfa0', birthday: '#8a5a86', christmas: '#56689a' }[key];
-  const near = { valentine: '#3f2a50', home: R.green[3], birthday: '#5e3f6b', christmas: '#dde3f7' }[key];
-  const nearHi = { valentine: '#6d4168', home: R.green[4], birthday: '#7a4f78', christmas: '#fffaf0' }[key];
+  const far = { cinema: '#3d3870', valentine: '#5c3560', home: '#8fbfa0', birthday: '#8a5a86', christmas: '#56689a' }[key];
+  const near = { cinema: '#262450', valentine: '#3f2a50', home: R.green[3], birthday: '#5e3f6b', christmas: '#dde3f7' }[key];
+  const nearHi = { cinema: '#4a4680', valentine: '#6d4168', home: R.green[4], birthday: '#7a4f78', christmas: '#fffaf0' }[key];
   for (let x = 0; x < WIN.w; x++) {
     const a = 34 - Math.round(4 * Math.sin(x / 9 + 1)), b = 41 - Math.round(3 * Math.sin(x / 6 + 4));
     rect(g, far, x, a, 1, 20); rect(g, near, x, b, 1, 20); rect(g, nearHi, x, b, 1, 1);
@@ -123,7 +124,7 @@ function paintSky(g, th) {
   const lit = isDay(th) ? R.teal[2] : '#ffdd8a';
   rect(g, lit, 9, 35, 3, 3); rect(g, lit, 15, 35, 3, 3);
   for (const [x, y, s] of [[26, 26, 1], [51, 25, 1]]) {
-    const c = { valentine: ['#2a1c3a', '#382648'], home: [R.green[1], R.green[2]], birthday: ['#3c2a4e', '#4a3560'], christmas: ['#1c3336', '#28504a'] }[key];
+    const c = { cinema: ['#1c1a3c', '#2c2a58'], valentine: ['#2a1c3a', '#382648'], home: [R.green[1], R.green[2]], birthday: ['#3c2a4e', '#4a3560'], christmas: ['#1c3336', '#28504a'] }[key];
     for (let i = 0; i < 16; i++) {
       const hw = 1 + (i % 6) * 0.6 + i * 0.18;
       rect(g, c[0], x - hw, y + i, hw * 2 + 1, 1); rect(g, c[1], x - hw, y + i, hw, 1);
@@ -143,7 +144,7 @@ function drawView(g, t, th) {
     for (const [sx, sy, v, p, s] of SNOW)
       rect(g, s > 1 ? '#fffaf0' : '#b9c0e8', x + wrap(sx + Math.sin(t * 0.8 + p) * 3, w), y + wrap(sy + t * v, h), s, s);
   } else {
-    const cs = isDay(th) ? ['#fffaf0', '#e4eff2'] : th === 'valentine' ? ['#8a4f78', '#6f3f6c'] : ['#fbc0a0', '#e59a98'];
+    const cs = isDay(th) ? ['#fffaf0', '#e4eff2'] : th === 'valentine' ? ['#8a4f78', '#6f3f6c'] : th === 'cinema' ? ['#5a4f8c', '#463d74'] : ['#fbc0a0', '#e59a98'];
     [[4, 8, 1.1], [38, 15, 0.7], [66, 5, 0.9]].forEach(([cx, cy, v]) => {
       const px = Math.round(wrap(cx + t * v, w + 30) - 20) + x, py = y + cy;
       rect(g, cs[1], px, py + 3, 17, 2); rect(g, cs[0], px + 1, py + 2, 14, 2); rect(g, cs[0], px + 3, py, 6, 3); rect(g, cs[0], px + 9, py + 1, 4, 2);
@@ -173,7 +174,7 @@ function paintWindowFrame(g, th) {
 }
 
 function paintCurtains(g, th) {
-  const C = fabric(th, R.green, R.teal);
+  const C = th === 'cinema' ? R.red : fabric(th, R.green, R.teal);
   // Rod.
   rect(g, LINE, 212, 10, 92, 4); rect(g, R.gold[2], 213, 11, 90, 2); rect(g, R.gold[4], 213, 11, 90, 1);
   for (const x of [210, 302]) { rect(g, LINE, x, 9, 5, 6); rect(g, R.gold[3], x + 1, 10, 3, 4); rect(g, R.gold[5], x + 1, 10, 1, 1); }
@@ -205,7 +206,7 @@ function paintDoor(g, th) {
   panel(x + 5, y + 38, 10, 20); panel(x + 17, y + 38, 10, 20);
   // Arched pane.
   rect(g, M[1], x + 7, y + 6, 18, 26); rect(g, M[1], x + 9, y + 5, 14, 1);
-  const glass = { valentine: ['#5e3063', '#8d446c'], home: [R.teal[4], R.teal[5]], birthday: ['#f7ab86', '#ffd18f'], christmas: ['#27325c', '#445686'] }[isDay(th) ? 'home' : th];
+  const glass = { cinema: ['#322c62', '#4a3f7c'], valentine: ['#5e3063', '#8d446c'], home: [R.teal[4], R.teal[5]], birthday: ['#f7ab86', '#ffd18f'], christmas: ['#27325c', '#445686'] }[isDay(th) ? 'home' : th];
   rect(g, glass[0], x + 8, y + 7, 16, 24); rect(g, glass[0], x + 10, y + 6, 12, 1);
   for (let i = 0; i < 12; i++) rect(g, glass[1], x + 20 - i, y + 9 + i, 3, 1);
   rect(g, M[2], x + 15, y + 6, 2, 25); rect(g, M[2], x + 8, y + 18, 16, 2);
@@ -598,6 +599,7 @@ const LIGHTS = {
   valentine: { base: '#c096b4', edge: 0.26, pools: [[119, 78, 96, '#7a5030'], [388, 92, 50, '#5a3414'], [404, 188, 104, '#6a4a34'], [250, 160, 110, '#50303a'], [338, 80, 90, '#4a3030'], [196, 226, 70, '#5a3420']] },
   birthday:  { base: '#eec3b4', edge: 0.2, pools: [[119, 78, 92, '#5a4426'], [259, 60, 120, '#4a2c18'], [404, 190, 104, '#4c3c24'], [388, 92, 40, '#40280c']] },
   christmas: { base: '#a097c4', edge: 0.24, pools: [[119, 78, 96, '#8f6a30'], [388, 92, 54, '#6a4414'], [338, 84, 118, '#8a6a34'], [404, 184, 100, '#7a5c30'], [240, 8, 330, '#2c2016'], [250, 176, 130, '#4a3a20']] },
+  cinema:    { base: '#8f88b8', edge: 0.26, pools: [[119, 78, 84, '#7a5a2a'], [371, 36, 112, '#90a0a0'], [70, 26, 84, '#8a6a44'], [339, 100, 60, '#7a5430'], [404, 188, 92, '#806844'], [258, 140, 100, '#6a5c48'], [92, 220, 80, '#5c5044']] },
 };
 
 function paintLight(g, th) {
@@ -648,7 +650,7 @@ export function drawForeground(ctx, t = 0, theme = 'home') {
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(cached('light' + th, W, H, (g) => paintLight(g, th)), 0, 0);
   ctx.globalCompositeOperation = 'lighter';
-  if (th !== 'christmas') {
+  if (th !== 'christmas' && th !== 'cinema') {
     ctx.globalAlpha = (isDay(th) ? 0.11 : 0.14) + 0.015 * Math.sin(t * 0.6);
     ctx.drawImage(cached('beam' + th, W, H, (g) => paintSunbeam(g, th)), 0, 0);
     for (const [x, y, p, v] of DUST) {

@@ -6,6 +6,9 @@ const LOADERS = [
   () => import('./birthday.js'),
   () => import('./meal-0919.js'),
   () => import('./meal-1025.js'),
+  () => import('./movie-resident-evil.js'),
+  () => import('./movie-inherit.js'),
+  () => import('./movie-avengers.js'),
   () => import('./christmas.js'),
 ];
 
