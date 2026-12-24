@@ -2,7 +2,7 @@
 import { mealMemory } from './meals/memory.js';
 
 export default mealMemory({
-  date: '2026-10-25', title: 'หม่าล่าหม้อไฟ', theme: 'evening', place: ['mala', 'ร้านหม่าล่า'], time: [21, 11], photos: ['1025-1'],
+  date: '2026-10-25', title: 'หม่าล่าหม้อไฟ', theme: 'evening', place: ['mala', 'ร้านหม่าล่า'], time: [21, 11],
   room: { table: { vessel: 'mala', left: ['napa', 'beefBox'], right: ['marbled', 'rolls'] }, menu: ['beefBox', 'porkBox', 'napa', 'rolls'], floor: 'chilies' },
   text: {
     table: 'ร้าน Flower Mala Hotpot ครึ่งหนึ่งเผ็ดชา อีกครึ่งซุปขาว แตะของบนโต๊ะเพื่อลงหม้อ',

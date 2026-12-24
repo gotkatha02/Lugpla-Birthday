@@ -1,4 +1,4 @@
-// What a meal memory puts in the room: the laid table, a photo stand, a clock, menu boards.
+// What a meal memory puts in the room: the laid table, a picture frame, a clock, menu boards.
 import { RAMP as R, PAL } from '../../art/palette.js';
 import { sprite, rng } from '../birthday/px.js';
 import { DISH, DECOR, grill, pot, BOWL } from './food.js';
@@ -23,14 +23,14 @@ export const laidTable = ({ vessel, main, left, right }) => sprite(96, 45, (p) =
   put(mid, 48, 39); put(dishMini(left[1], 23), 14, 42); put(dishMini(right[1], 23), 82, 42);
 });
 
-/** Photo stand for the coffee table, showing the real photo very small. */
-export const photoStand = (img) => sprite(30, 30, (p) => {
+/** Picture frame for the side table, showing the pixel picture of the meal very small. */
+export const pictureStand = (img) => sprite(30, 30, (p) => {
   p.line(20, 10, 26, 28, R.wood[1], 2); p.rect(1, 1, 24, 26, PAL.outline); p.rect(2, 2, 22, 24, R.wood[3]); p.rect(2, 2, 22, 1, R.wood[5]); p.rect(2, 2, 1, 24, R.wood[5]); p.rect(4, 4, 18, 20, '#fffaf0');
-  const s = Math.min(img.naturalWidth / 16, img.naturalHeight / 18); p.ctx.imageSmoothingEnabled = true; p.ctx.imageSmoothingQuality = 'high';
-  p.ctx.drawImage(img, (img.naturalWidth - 16 * s) / 2, (img.naturalHeight - 18 * s) / 2, 16 * s, 18 * s, 5, 5, 16, 18);
+  const s = Math.min(img.width / 16, img.height / 18); p.ctx.imageSmoothingEnabled = true; p.ctx.imageSmoothingQuality = 'high';
+  p.ctx.drawImage(img, (img.width - 16 * s) / 2, (img.height - 18 * s) / 2, 16 * s, 18 * s, 5, 5, 16, 18);
 });
 
-/** Wall clock stopped at the time on the photo. */
+/** Wall clock stopped at the time of the meal. */
 export const clock = (h, m) => sprite(28, 28, (p) => {
   p.ell(14, 14, 12, 12, PAL.outline); p.ell(14, 14, 11, 11, R.wood[3]); p.ell(14, 14, 9, 9, '#fffaf0');
   for (let i = 0; i < 12; i++) p.px(14 + Math.sin(i * Math.PI / 6) * 7.6, 14 - Math.cos(i * Math.PI / 6) * 7.6, i % 3 ? R.steel[3] : R.ink[2]);

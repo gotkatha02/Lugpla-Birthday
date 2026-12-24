@@ -2,7 +2,7 @@
 import { mealMemory } from './meals/memory.js';
 
 export default mealMemory({
-  date: '2026-02-07', title: 'มื้อเซ็ตญี่ปุ่นของเรา', theme: 'day', place: ['teishoku', 'ร้านอาหารญี่ปุ่น'], time: [14, 44], photos: ['0207-1', '0207-2'],
+  date: '2026-02-07', title: 'มื้อเซ็ตญี่ปุ่นของเรา', theme: 'day', place: ['teishoku', 'ร้านอาหารญี่ปุ่น'], time: [14, 44],
   room: { table: { main: 'tempura', left: ['salad', 'miso'], right: ['kimchi', 'chicken'] }, menu: ['tempura', 'chicken', 'salad', 'miso'], floor: 'lantern' },
   text: {
     table: 'คนละถาด แต่ชิมของกันได้ ลองคีบแบ่งกันดู',
