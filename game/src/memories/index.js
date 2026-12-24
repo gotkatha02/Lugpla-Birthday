@@ -16,6 +16,7 @@ const LOADERS = [
   () => import('./movie-inherit.js'),
   () => import('./mirror-night.js'),
   () => import('./santa-keyring.js'),
+  () => import('./holding-on.js'),
   () => import('./porridge-evening.js'),
   () => import('./movie-avengers.js'),
   () => import('./ornament-shop.js'),
