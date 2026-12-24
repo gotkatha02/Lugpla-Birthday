@@ -11,6 +11,7 @@ const LOADERS = [
   () => import('./meal-0727.js'),
   () => import('./soft-serve.js'),
   () => import('./birthday.js'),
+  () => import('./brick-roses.js'),
   () => import('./meal-0919.js'),
   () => import('./movie-resident-evil.js'),
   () => import('./lotus-walk.js'),
