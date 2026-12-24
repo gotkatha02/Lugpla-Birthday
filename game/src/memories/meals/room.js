@@ -15,11 +15,11 @@ function solid(img) {
 const dishMini = (kind, w) => { const d = DISH[kind](), full = sprite(d.base.width, d.base.height, (p) => { p.draw(d.base, 0, 0); for (const b of d.bits) p.draw(b.img, b.x, b.y); }); return solid(shrink(full, w, Math.max(6, Math.round(full.height / full.width * w * 0.8)))); };
 const vesselMini = (kind, w) => { const v = kind === 'grill' ? grill() : pot(kind); return solid(shrink(sprite(v.w, v.h, (p) => { p.draw(v.under, 0, 0); if (v.mesh) { p.rect(18, 22, 120, 76, '#b8361f'); p.draw(v.mesh, 0, 0); } }), w, Math.round(w * 0.62))); };
 
-/** The laid table, 64x30, standing on the cloth. */
-export const laidTable = ({ vessel, main, left, right }) => sprite(64, 30, (p) => {
-  const mid = vessel ? vesselMini(vessel, 30) : dishMini(main, 28), put = (img, cx, base) => { p.ctx.fillStyle = PAL.shadow; p.ctx.fillRect(Math.round(cx - img.width / 2) + 1, base - 1, img.width, 2); p.draw(img, cx - img.width / 2, base - img.height); };
-  put(dishMini(left[0], 16), 9, 15); put(dishMini(right[0], 16), 55, 15);
-  put(mid, 32, 25); put(dishMini(left[1], 16), 10, 27); put(dishMini(right[1], 16), 54, 27);
+/** The laid table, 96x45, standing on the table top. */
+export const laidTable = ({ vessel, main, left, right }) => sprite(96, 45, (p) => {
+  const mid = vessel ? vesselMini(vessel, 44) : dishMini(main, 40), put = (img, cx, base) => { p.ctx.fillStyle = PAL.shadow; p.ctx.fillRect(Math.round(cx - img.width / 2) + 1, base - 1, img.width, 2); p.draw(img, cx - img.width / 2, base - img.height); };
+  put(dishMini(left[0], 23), 13, 24); put(dishMini(right[0], 23), 83, 24);
+  put(mid, 48, 39); put(dishMini(left[1], 23), 14, 42); put(dishMini(right[1], 23), 82, 42);
 });
 
 /** Photo stand for the coffee table, showing the real photo very small. */

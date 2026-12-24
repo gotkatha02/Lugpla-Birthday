@@ -1,10 +1,9 @@
 // 25 October: Flower Mala Hotpot. The year is not on the photo; 2026 is a guess.
 import { mealMemory } from './meals/memory.js';
-import { RAMP } from '../art/palette.js';
 
 export default mealMemory({
-  date: '2026-10-25', title: 'หม่าล่าหม้อไฟ', theme: 'evening', time: [21, 11], photos: ['1025-1'],
-  room: { table: { vessel: 'mala', left: ['napa', 'beefBox'], right: ['marbled', 'rolls'] }, menu: ['beefBox', 'porkBox', 'napa', 'rolls'], noren: [RAMP.red, 'chili'], floor: 'chilies' },
+  date: '2026-10-25', title: 'หม่าล่าหม้อไฟ', theme: 'evening', place: ['mala', 'ร้านหม่าล่า'], time: [21, 11], photos: ['1025-1'],
+  room: { table: { vessel: 'mala', left: ['napa', 'beefBox'], right: ['marbled', 'rolls'] }, menu: ['beefBox', 'porkBox', 'napa', 'rolls'], floor: 'chilies' },
   text: {
     table: 'ร้าน Flower Mala Hotpot ครึ่งหนึ่งเผ็ดชา อีกครึ่งซุปขาว แตะของบนโต๊ะเพื่อลงหม้อ',
     menu: 'เนื้อสไลซ์ หมูสไลซ์ ผักกาดขาวจานใหญ่ ฟองเต้าหู้ม้วน และน้ำจิ้มหลายถ้วย',

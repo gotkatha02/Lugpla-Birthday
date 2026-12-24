@@ -1,14 +1,13 @@
 // 21 July: grill-it-yourself yakiniku. The year is not on the photo; 2026 is a guess.
 import { mealMemory } from './meals/memory.js';
-import { RAMP } from '../art/palette.js';
 
 export default mealMemory({
-  date: '2026-07-21', title: 'ปิ้งย่างกันสองคน', theme: 'evening', time: [17, 59], photos: ['0721-1'],
-  room: { table: { vessel: 'grill', left: ['beefStrips', 'greenSalad'], right: ['tongue', 'porkBelly'] }, menu: ['beefStrips', 'porkBelly', 'tongue', 'onsenEgg'], noren: [RAMP.red, 'flame'], floor: 'brazier' },
+  date: '2026-07-21', title: 'ปิ้งย่างกันสองคน', theme: 'evening', place: ['yakiniku', 'ร้านปิ้งย่าง'], time: [17, 59], photos: ['0721-1'],
+  room: { table: { vessel: 'grill', left: ['beefStrips', 'greenSalad'], right: ['tongue', 'porkBelly'] }, menu: ['beefStrips', 'porkBelly', 'tongue', 'onsenEgg'], floor: 'brazier' },
   text: {
     table: 'เตาพร้อมแล้ว แตะเนื้อเพื่อวางลงบนตะแกรง สุกแล้วจะแบ่งใส่ชามให้ทั้งสองคน',
     menu: 'เนื้อสไลซ์ สามชั้น ไก่ ลิ้น สลัด ไข่ออนเซ็น กิมจิ ข้าวชามใหญ่ พริกกับกระเทียมสับ',
-    floorLabel: 'เตาถ่าน', floor: 'เตาถ่านจิ๋วประจำบ้าน ยังร้อนอยู่เลย',
+    floorLabel: 'เตาถ่าน', floor: 'เตาถ่านจิ๋วหน้าร้าน ยังร้อนอยู่เลย',
   },
   sceneLabel: 'เริ่มปิ้ง',
   scene: {
