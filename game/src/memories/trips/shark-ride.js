@@ -1,7 +1,7 @@
 // 21 April, at night: the sleepy shark on his lap in the car.
 import { RAMP } from '../../art/palette.js';
 import { makeCanvas, rng } from '../../art/draw.js';
-import { R, P, line, ellipse } from '../christmas/px.js';
+import { R, P, line, ellipse, poly } from '../christmas/px.js';
 import { fill, blob, limb, figure } from './paint.js';
 import { stage, once } from './stage.js';
 import { shark } from './toys.js';
@@ -33,7 +33,8 @@ const A = once(() => {
     for (let i = 0; i < 4; i++) { limb(c, [[118, 226 + i * 6, 4.6], [142 - i * 3, 224 + i * 7, 4]], ME, 0.12 - i * 0.05); limb(c, [[234, 230 + i * 6, 4.6], [212 + i * 3, 228 + i * 7, 4]], ME, 0.08 - i * 0.05); }
     limb(c, [[82, 226, 12.4], [90, 238, 12.4]], ['#14131c', '#22222d', '#31313e']); R(c, 74, 222, 22, 20, '#0b0a11'); R(c, 76, 224, 18, 16, '#1b1f3f'); R(c, 80, 228, 10, 2, '#9ed0bd'); R(c, 80, 233, 6, 2, '#ef7a62'); // watch
   }, LINE);
-  return { cabin, body, arms };
+  const [sky, s] = makeCanvas(320, 94); fill(s, [[14, 6], [320, 6], [320, 94], [14, 94]], ['#12142c', '#1a1d3d', '#262a52'], (x, y) => y / 100, 0.8);
+  return { sky, cabin, body, arms };
 });
 
 export const scene = stage({
@@ -50,12 +51,12 @@ export const scene = stage({
   update(st, dt) { for (const [k, v] of [['pet', 0.8], ['awake', 1], ['rush', 0.35], ['glow', 0.6]]) st[k] = Math.max(0, st[k] - dt * v); st.dist += dt * (1 + st.rush * 4); },
   draw(g, st) {
     const a = A(), t = st.t;
-    fill(g, [[14, 6], [320, 6], [320, 94], [14, 94]], ['#12142c', '#1a1d3d', '#262a52'], (x, y) => y / 100, 0.8);
+    g.drawImage(a.sky, 0, 0);
     for (let i = 0; i < 9; i++) { const x = ((i * 47 - st.dist * 7) % 423 + 423) % 423 - 40, h = 18 + ((i * 29) % 34); R(g, x, 92 - h, 34, h, '#0e1024'); for (let j = 0; j < 8; j++) if ((i * 5 + j * 3) % 4 < 2) R(g, x + 4 + (j % 4) * 7, 96 - h + Math.floor(j / 4) * 9, 3, 4, j % 3 ? '#a9793f' : '#f3bd58'); }
     for (const l of LIGHTS) { const x = ((l.x - st.dist * l.v) % 560 + 560) % 560 - 60, s = l.s; if (x > 324) continue; g.globalAlpha = 0.22; ellipse(g, x, l.y, s * 1.7, s * 1.7, l.c); g.globalAlpha = 0.6; ellipse(g, x, l.y, s, s, l.c); if (st.rush > 0) R(g, x, l.y, 22 * st.rush, 1, l.c); g.globalAlpha = 1; }
     g.drawImage(a.cabin, 0, 0); g.drawImage(a.body, 150, 0);
     // a street lamp's light slides over him
-    const u = ((st.dist * 0.35) % 1.6) - 0.3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.05; const x0 = 420 - u * 460; fill(g, [[x0, 0], [x0 + 60, 0], [x0 + 10, 270], [x0 - 70, 270]], ['#d9963f'], () => 0); g.restore();
+    const u = ((st.dist * 0.35) % 1.6) - 0.3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.05; const x0 = 420 - u * 460; poly(g, [[x0, 0], [x0 + 60, 0], [x0 + 10, 270], [x0 - 70, 270]], '#d9963f'); g.restore();
     const br = Math.round(Math.sin(t * 1.6)), w = Math.round(Math.sin(st.pet * 20) * st.pet * 3); g.drawImage(shark()[st.awake > 0 ? 1 : 0], 252 + w, 132 - br);
     if (!st.awake) for (let i = 0; i < 3; i++) { const k = (t * 0.35 + i / 3) % 1, x = Math.round(262 - k * 22 + Math.sin(k * 7) * 3), y = Math.round(164 - k * 44), s = 3 + Math.round(k * 3); g.globalAlpha = 1 - k; R(g, x, y, s, 1, '#dde3f7'); line(g, x + s - 1, y, x, y + s - 1, '#dde3f7'); R(g, x, y + s - 1, s, 1, '#dde3f7'); g.globalAlpha = 1; }
     g.drawImage(a.arms, 150, 0);

@@ -1,6 +1,6 @@
 // On the road: the view over the dashboard. kind 'highway' is 1 May, 'morning' is the drive of 14 November.
 import { makeCanvas, rng, bayer } from '../../art/draw.js';
-import { R, P, line, ellipse, heart, art } from '../christmas/px.js';
+import { R, P, line, ellipse, poly, heart, art } from '../christmas/px.js';
 import { fill, blob, limb, figure } from './paint.js';
 import { stage, once, ease } from './stage.js';
 import { kuromi } from './toys.js';
@@ -119,7 +119,7 @@ export function drive(kind) {
       g.drawImage(hw ? a.day : a.morning, 0, 0); if (st.dusk > 0) { g.globalAlpha = st.dusk; g.drawImage(a.dusk, 0, 0); g.globalAlpha = 1; }
       roadside(g, st, kind);
       if (st.dusk > 0) { g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = st.dusk * 0.5; R(g, 0, HOR - 8, 480, 70, '#b06a92'); g.restore(); }
-      g.save(); g.globalAlpha = 0.07; fill(g, [[60, 0], [110, 0], [20, 160], [0, 160]], ['#ffffff'], () => 0); g.restore(); // glare on the glass
+      g.save(); g.globalAlpha = 0.07; poly(g, [[60, 0], [110, 0], [20, 160], [0, 160]], '#ffffff'); g.restore(); // glare on the glass
       g.drawImage(a.cabin, 0, jolt);
       const b = Math.round(Math.abs(Math.sin(st.bounce * 9)) * st.bounce * 9);
       if (hw) { g.globalAlpha = 0.4; ellipse(g, 90, 177, 27, 3, '#0e0c16'); g.globalAlpha = 1; g.drawImage(kuromi(), 60, 113 + jolt - b); limb(g, [[300, 162, 2.5], [300, 167, 3.5]], ['#7a4530', '#d9963f', '#f3bd58', '#ffdd8a']); limb(g, [[300, 157, 2.2], [300, 158, 2.2]], ['#d9963f', '#ffdd8a']); } else {

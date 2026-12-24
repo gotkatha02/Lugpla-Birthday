@@ -1,7 +1,7 @@
 // Beside the parked car: a car park at night, a rest stop by the highway, a sunny car park.
 import { PAL, RAMP } from '../../art/palette.js';
 import { makeCanvas, rng, bayer } from '../../art/draw.js';
-import { R, P, line, ellipse } from '../christmas/px.js';
+import { R, P, line, ellipse, poly } from '../christmas/px.js';
 import { fill, blob, figure, lightLayer } from './paint.js';
 import { paintSign } from './sea-place.js';
 import { once } from './stage.js';
@@ -75,7 +75,7 @@ export function carPark(kind, name) {
     drawForeground(g, t = 0) {
       if (N) {
         g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(A().light(), 0, 0); g.globalCompositeOperation = 'lighter';
-        for (const x of [37, 367]) { g.globalAlpha = 0.06 + 0.006 * Math.sin(t * 7 + x); fill(g, [[x - 8, 32], [x + 8, 32], [x + 54, 150], [x - 54, 150]], ['#f3bd58'], () => 0); for (const r of [18, 11, 6]) ellipse(g, x, 32, r, r, '#ffdd8a'); } g.restore();
+        for (const x of [37, 367]) { g.globalAlpha = 0.06 + 0.006 * Math.sin(t * 7 + x); poly(g, [[x - 8, 32], [x + 8, 32], [x + 54, 150], [x - 54, 150]], '#f3bd58'); for (const r of [18, 11, 6]) ellipse(g, x, 32, r, r, '#ffdd8a'); } g.restore();
       } else { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.05; R(g, 0, 0, 480, 270, '#ffe3a2'); g.restore(); }
     },
   };
