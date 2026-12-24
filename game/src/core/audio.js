@@ -1,0 +1,83 @@
+// Chiptune music and sound effects, synthesised so nothing has to be downloaded.
+let ac, master, musicBus, theme = null, step = 0, nextAt = 0, ducked = false;
+export let muted = localStorage.getItem('house-muted') === '1';
+
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const freq = (n) => {
+  const m = /^([A-G])(#|b)?(\d)$/.exec(n);
+  return 440 * 2 ** ((SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (m[3] - 4) * 12 - 9) / 12);
+};
+// "E5:2" is a note lasting two steps, "-:2" a rest.
+const parse = (s) => {
+  const out = [];
+  for (const tok of s.trim().split(/\s+/)) {
+    const [n, d = '1'] = tok.split(':');
+    out.push(n === '-' ? null : { f: freq(n), d: +d });
+    for (let i = 1; i < +d; i++) out.push(null);
+  }
+  return out;
+};
+const arp = (chords) => chords.flatMap((c) => { const [a, b, d] = c.split(','); return parse(`${a} ${b} ${d} ${b}`); });
+
+const SONGS = {
+  home: { bpm: 92, lead: parse('E5:3 G5 A5:2 G5:2 E5:4 D5:2 E5:2 C5:3 D5 E5:2 G5:2 D5:8 E5:3 G5 A5:2 C6:2 B5:4 G5:4 A5:3 G5 E5:2 D5:2 C5:8'),
+    bass: arp(['C3,G3,E4', 'C3,G3,E4', 'A2,E3,C4', 'A2,E3,C4', 'F2,C3,A3', 'F2,C3,A3', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'F2,C3,A3', 'E3,B3,G4', 'E3,B3,G4', 'F2,C3,A3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4']) },
+  // "Happy Birthday to You", public domain
+  birthday: { bpm: 100, lead: parse('G4 G4 A4:2 G4:2 C5:2 B4:4 G4 G4 A4:2 G4:2 D5:2 C5:4 G4 G4 G5:2 E5:2 C5:2 B4:2 A4:2 F5 F5 E5:2 C5:2 D5:2 C5:4'),
+    bass: parse('-:2 C3:2 G3:2 G3:2 G2:2 G3:2 -:2 G2:2 G3:2 G3:2 C3:2 G3:2 -:2 C3:2 G3:2 G3:2 F2:2 C3:2 -:2 C3:2 G3:2 G2:2 C3:4') },
+  // "Jingle Bells", public domain
+  christmas: { bpm: 108, lead: parse('E5:2 E5:2 E5:4 E5:2 E5:2 E5:4 E5:2 G5:2 C5:3 D5 E5:8 F5:2 F5:2 F5:3 F5 F5:2 E5:2 E5:2 E5 E5 E5:2 D5:2 D5:2 E5:2 D5:4 G5:4 G5:3 F5 E5:2 D5:2 C5:2 D5:2 E5:2 C5:2 D5 E5 F5 D5 E5:3 D5 C5:2 B4:2 C5:4 -:4'),
+    bass: arp(['C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'F2,C3,A3', 'F2,C3,A3', 'C3,G3,E4', 'C3,G3,E4', 'D3,A3,F4', 'D3,A3,F4', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4']) },
+};
+
+function tone(type, f, at, dur, vol, bus = master, to = f) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, at);
+  if (to !== f) o.frequency.exponentialRampToValueAtTime(to, at + dur);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(vol, at + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(bus); o.start(at); o.stop(at + dur + 0.02);
+}
+
+function schedule() {
+  const song = SONGS[theme];
+  if (!song || ac.state !== 'running') return;
+  const len = 60 / song.bpm / 2;
+  if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
+  while (nextAt < ac.currentTime + 0.3) {
+    const l = song.lead[step % song.lead.length], b = song.bass[step % song.lead.length];
+    if (l) { tone('square', l.f, nextAt, l.d * len * 0.95, 0.05, musicBus); tone('triangle', l.f * 2, nextAt, l.d * len * 0.7, 0.035, musicBus); }
+    if (b) tone('triangle', b.f, nextAt, b.d * len * 1.4, 0.13, musicBus);
+    step++; nextAt += len;
+  }
+}
+
+/** Must be called from a tap or key press: browsers keep audio locked until then. */
+export function unlockAudio() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ac.destination);
+    musicBus = ac.createGain(); musicBus.gain.value = ducked ? 0.35 : 0.8; musicBus.connect(master);
+    setInterval(schedule, 100);
+  }
+  ac.resume();
+}
+export const setPaused = (p) => { if (ac) p ? ac.suspend() : ac.resume(); };
+export function setMusic(name) { const n = SONGS[name] ? name : 'home'; if (n !== theme) { theme = n; step = 0; } }
+export function duck(on) { ducked = on; if (ac) musicBus.gain.linearRampToValueAtTime(on ? 0.35 : 0.8, ac.currentTime + 0.3); }
+export function toggleMute() { muted = !muted; localStorage.setItem('house-muted', muted ? '1' : '0'); if (ac) master.gain.value = muted ? 0 : 0.9; return muted; }
+
+const run = (notes, gap, type, vol) => notes.forEach((n, i) => tone(type, freq(n), ac.currentTime + i * gap, gap * 2.2, vol));
+const FX = {
+  step: () => tone('triangle', 150, ac.currentTime, 0.05, 0.05, master, 90),
+  blip: () => tone('square', 660, ac.currentTime, 0.06, 0.05),
+  open: () => run(['C5', 'E5', 'G5'], 0.05, 'square', 0.05),
+  close: () => run(['G5', 'C5'], 0.06, 'square', 0.045),
+  pop: () => tone('sine', 300, ac.currentTime, 0.12, 0.2, master, 900),
+  sparkle: () => run(['E6', 'G6', 'B6', 'E7'], 0.06, 'triangle', 0.09),
+  warp: () => { tone('sawtooth', 110, ac.currentTime, 0.9, 0.05, master, 1200); run(['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], 0.11, 'triangle', 0.09); },
+  win: () => run(['G5', 'C6', 'E6', 'G6', 'E6', 'G6'], 0.09, 'square', 0.06),
+};
+export function sfx(name) { if (ac && ac.state === 'running' && !muted) FX[name]?.(); }

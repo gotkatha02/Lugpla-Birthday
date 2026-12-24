@@ -1,0 +1,117 @@
+// Everything readable is HTML above the canvas: Thai is illegible at 480x270.
+import { sfx, duck } from './audio.js';
+export const $ = (id) => document.getElementById(id);
+
+const MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+export function dateParts(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return { y, m, d, be: y + 543, month: MONTHS[m - 1], short: `${d} ${SHORT[m - 1]} ${y + 543}` };
+}
+
+/* ---- modals ---- */
+let open = null, lastFocus = null;
+export const modalOpen = () => open !== null;
+function show(el) {
+  hide(true); lastFocus = document.activeElement; open = el; el.hidden = false; duck(true);
+  el.querySelector('[data-close]').focus({ preventScroll: true });
+}
+export function hide(silent) {
+  if (!open) return;
+  open.hidden = true; open = null; duck(false);
+  if (!silent) sfx('close');
+  lastFocus?.focus?.({ preventScroll: true });
+}
+for (const m of document.querySelectorAll('.modal')) {
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) hide(); });
+}
+
+/* ---- inspect panel ---- */
+let images = [], at = 0;
+function photo(i) {
+  at = (i + images.length) % images.length;
+  const im = images[at];
+  $('photo-img').src = im.src; $('photo-img').alt = im.caption || $('panel-title').textContent;
+  $('photo-cap').textContent = im.caption || ''; $('count').textContent = `${at + 1} / ${images.length}`;
+  if (images.length > 1) new Image().src = images[(at + 1) % images.length].src;
+}
+const turn = (by) => { if (images.length > 1) { photo(at + by); sfx('blip'); } };
+$('prev').onclick = () => turn(-1);
+$('next').onclick = () => turn(1);
+let sx = null;
+$('photo-img').addEventListener('pointerdown', (e) => { sx = e.clientX; });
+$('photo-img').addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 35) turn(e.clientX < sx ? 1 : -1); sx = null; });
+
+export function openPanel(info, onScene) {
+  $('panel-title').textContent = info.title || '';
+  $('panel-text').replaceChildren(...(info.text ? [].concat(info.text) : []).map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+  images = (info.images || []).map((i) => (typeof i === 'string' ? { src: i } : i));
+  $('photo').hidden = !images.length;
+  $('photo').querySelector('.nav').hidden = images.length < 2;
+  if (images.length) photo(0);
+  const b = $('panel-scene');
+  b.hidden = !info.scene; b.textContent = info.sceneLabel || 'เปิดดู';
+  b.onclick = () => { hide(true); onScene(); };
+  show($('panel')); sfx('open');
+  $('panel').querySelector('.body').scrollTop = 0;
+}
+
+/* ---- calendar ---- */
+let memories = [], current = null, onPick, ym = 0;
+export function openCalendar(list, now, pick) {
+  memories = list; current = now; onPick = pick;
+  const { y, m } = dateParts(now.date); ym = y * 12 + m - 1;
+  renderCalendar(); show($('calendar')); sfx('open');
+}
+function choose(m) { hide(true); if (m !== current) onPick(m); else sfx('close'); }
+function renderCalendar() {
+  const y = Math.floor(ym / 12), m = ym % 12, grid = $('cal-grid');
+  $('cal-month').textContent = `${MONTHS[m]} ${y + 543}`;
+  const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+  const kids = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((d) => make('span', 'dow', d));
+  for (let i = new Date(y, m, 1).getDay(); i > 0; i--) kids.push(make('span', '', ''));
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const hit = memories.find((x) => x.date === iso);
+    const el = make(hit ? 'button' : 'span', hit ? (hit === current ? 'now' : '') : 'day', d);
+    if (hit) { el.onclick = () => choose(hit); el.setAttribute('aria-label', `${d} ${MONTHS[m]} ${hit.title}`); }
+    kids.push(el);
+  }
+  grid.replaceChildren(...kids);
+  // Every memory stays one tap away, whichever month is showing.
+  $('cal-list').replaceChildren(...memories.map((x) => {
+    const b = make('button', `pbtn${x === current ? ' now' : ''}`, ''), t = make('span', '', x.title);
+    t.append(make('small', '', dateParts(x.date).short + (x === current ? ' · อยู่วันนี้' : '')));
+    b.append(t); b.onclick = () => choose(x); return b;
+  }));
+}
+const page = (by) => { ym += by; renderCalendar(); sfx('blip'); };
+$('cal-prev').onclick = () => page(-1);
+$('cal-next').onclick = () => page(1);
+
+/** Keys while a modal is up. */
+export function modalKey(e) {
+  if (e.key === 'Escape') hide();
+  else if (e.key === 'ArrowLeft') open === $('panel') ? turn(-1) : page(-1);
+  else if (e.key === 'ArrowRight') open === $('panel') ? turn(1) : page(1);
+  else if (e.key === 'Tab') {
+    const f = [...open.querySelectorAll('button')].filter((b) => b.offsetParent);
+    const i = f.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+    f[(i + f.length) % f.length].focus();
+  } else return;
+  e.preventDefault();
+}
+
+/* ---- small things ---- */
+let toastTimer;
+export function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2600);
+}
+export function caption(text) { $('caption').textContent = text || ''; $('caption').hidden = !text; }
+export function warpCard(memory) {
+  $('warp').hidden = !memory;
+  if (!memory) return;
+  const d = dateParts(memory.date);
+  $('warp-month').textContent = d.month; $('warp-day').textContent = d.d; $('warp-year').textContent = d.be; $('warp-title').textContent = memory.title;
+}
