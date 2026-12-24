@@ -30,16 +30,16 @@ function drawCart(ctx, x, y, t) {
   glow(ctx, x + 21, y + 24, 18, '#ffb45a', 0.09, 3);
 }
 
-/* ---- pull-down screen: 126x58 ---- */
+/* ---- pull-down screen: 114x54 ---- */
 let small, lastFrame = '';
 function drawScreen(ctx, x, y, t, film) {
   small ||= bake(FW, FH, () => {});
   const f = film + Math.floor(t * 10); // ten pictures a second is plenty at this size
   if (f !== lastFrame) { lastFrame = f; FILMS[film](small.getContext('2d'), Math.floor(t * 10) / 10, null); }
-  R(ctx, x - 2, y, 130, 5, C.ink); R(ctx, x - 1, y + 1, 128, 3, C.m4); R(ctx, x - 1, y + 1, 128, 1, C.i3);
-  R(ctx, x, y + 4, 126, 54, C.ink); R(ctx, x + 1, y + 5, 124, 51, '#0d0914');
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(small, x + 3, y + 6, 120, 49); ctx.restore();
-  R(ctx, x - 1, y + 57, 128, 3, C.ink); R(ctx, x, y + 57, 126, 1, C.m5); line(ctx, x + 63, y + 60, x + 63, y + 64, C.m2); ellipse(ctx, x + 63, y + 65, 1, 1, C.y1);
+  R(ctx, x - 2, y, 118, 5, C.ink); R(ctx, x - 1, y + 1, 116, 3, C.m4); R(ctx, x - 1, y + 1, 116, 1, C.i3);
+  R(ctx, x, y + 4, 114, 50, C.ink); R(ctx, x + 1, y + 5, 112, 48, '#0d0914');
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(small, x + 3, y + 5, 108, 47); ctx.restore();
+  R(ctx, x - 1, y + 52, 116, 3, C.ink); R(ctx, x, y + 52, 114, 1, C.m5);
 }
 
 /* ---- marquee over the bed: 112x34 ---- */
@@ -88,9 +88,9 @@ export function drawSnacks(ctx, x, y, t) {
 // this one is friendly: it only wants to walk round the rug
 export function drawPet(ctx, x, y, t) {
   const cx = x + 42, cy = y + 24, a = t * 0.35;
-  centipede(ctx, (s) => [cx + Math.cos(s / 30) * 33, cy + Math.sin(s / 30) * 13], a * 30, 15, 6, t * 0.5, ['#4f1830', '#d64c48', '#fbaa86', '#ffdd8a']);
-  const hx = Math.round(cx + Math.cos(a + 0.2) * 33), hy = Math.round(cy + Math.sin(a + 0.2) * 13);
-  R(ctx, hx - 5, hy - 9, 9, 2, C.ink); R(ctx, hx - 3, hy - 13, 5, 4, C.ink); R(ctx, hx - 3, hy - 10, 5, 1, C.r3);
+  centipede(ctx, (s) => [cx + Math.cos(s / 30) * 33, cy + Math.sin(s / 30) * 13], a * 30, 20, 6, t * 0.5, ['#4f1830', '#d64c48', '#fbaa86', '#ffdd8a']);
+  const hx = Math.round(cx + Math.cos(a + 0.15) * 33), hy = Math.round(cy + Math.sin(a + 0.15) * 13);
+  R(ctx, hx - 5, hy - 6, 10, 2, C.ink); R(ctx, hx - 3, hy - 11, 6, 5, C.ink); R(ctx, hx - 3, hy - 7, 5, 1, C.r3);
 }
 export function drawCase(ctx, x, y, t) {
   shadow(ctx, x + 19, y + 47, 19, 2);
@@ -127,7 +127,7 @@ export function movieMemory(m) {
         inspect: { title: m.title, text: m.details, images: [{ src: photo(m.photo), caption: '' }], scene, sceneLabel },
       },
       {
-        id: `${m.id}-screen`, label: 'จอหนัง', x: 308, y: 8, w: 126, h: 58, sortY: 0, solid: false,
+        id: `${m.id}-screen`, label: 'จอหนัง', x: 310, y: 7, w: 114, h: 54, sortY: 0, solid: false,
         draw(ctx, t) { drawScreen(ctx, this.x, this.y, t, m.film); },
         inspect: { scene },
       },
@@ -137,7 +137,7 @@ export function movieMemory(m) {
         inspect: { title: 'รถป๊อปคอร์น', text: 'ป๊อปคอร์นคั่วใหม่ๆ หยิบไปกินหน้าจอกันได้เลย' },
       },
       {
-        id: `${m.id}-sign`, label: 'ป้ายไฟหน้าโรง', x: 14, y: 10, w: 112, h: 34, sortY: 0, solid: false,
+        id: `${m.id}-sign`, label: 'ป้ายไฟหน้าโรง', x: 14, y: 21, w: 112, h: 34, sortY: 0, solid: false,
         draw(ctx, t) { drawMarquee(ctx, this.x, this.y, t, m); },
         inspect: { title: 'ป้ายไฟหน้าโรง', text: m.signText },
       },

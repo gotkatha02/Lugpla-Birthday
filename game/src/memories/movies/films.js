@@ -145,16 +145,16 @@ const leaves = lazy((ctx) => {
   for (const [x, y, a, n] of [[-4, 118, -1.2, 66], [2, 122, -0.7, 60], [-8, 112, -1.7, 58], [-4, 128, -0.3, 44], [303, 118, -1.95, 66], [298, 122, -2.4, 60], [306, 112, -1.5, 56], [304, 128, -2.8, 44]]) leaf(x, y, a, n, '#150a18', '#241026');
 });
 export function centipede(ctx, path, s0, n, size, t, pal = ['#2a0a14', '#8e2a2c', '#d2543a', '#f3b04e']) {
-  const step = size * 1.35, at = (i) => path(s0 - i * step);
+  const step = size * 0.95, at = (i) => path(s0 - i * step);
   for (let i = n - 1; i >= 0; i--) {
-    const [x, y] = at(i), [a, b] = at(i + 0.5), [c, d] = at(i - 0.5), L = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / L, ny = (c - a) / L, r = size * (i > n - 4 ? 0.6 + (n - i) * 0.1 : 1) * 0.62;
+    const [x, y] = at(i), [a, b] = at(i + 0.5), [c, d] = at(i - 0.5), L = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / L, ny = (c - a) / L;
     for (const s of [-1, 1]) { // legs
       const w = Math.sin(t * 14 - i * 0.9 + (s > 0 ? 2 : 0)) * size * 0.35, kx = x + nx * s * size * 1.05 + ((c - a) / L) * w * 0.4, ky = y + ny * s * size * 1.05 + ((d - b) / L) * w * 0.4;
       line(ctx, x, y, kx, ky, pal[0], size > 9 ? 3 : 1); line(ctx, kx, ky, x + nx * s * size * 1.5 + ((c - a) / L) * w, y + ny * s * size * 1.5 + ((d - b) / L) * w, pal[3], size > 9 ? 2 : 1);
     }
   }
   for (let i = n - 1; i >= 0; i--) {
-    const [x, y] = at(i), r = size * (i > n - 4 ? 0.55 + (n - i) * 0.1 : 1) * 0.66;
+    const [x, y] = at(i), r = size * (i > n - 4 ? 0.55 + (n - i) * 0.1 : 1) * 0.74;
     ellipse(ctx, x, y, r + 1, r * 0.9 + 1, pal[0]); ellipse(ctx, x, y, r, r * 0.9, pal[1]); if (size > 4) { ellipse(ctx, x - r * 0.2, y - r * 0.3, r * 0.6, r * 0.45, pal[2]); if (size > 9) R(ctx, x - r * 0.4, y - r * 0.55, r * 0.5, 1, pal[3]); }
   }
   const [hx, hy] = at(-0.8), [px, py] = at(0), L = Math.hypot(hx - px, hy - py) || 1, ux = (hx - px) / L, uy = (hy - py) / L;
@@ -174,13 +174,13 @@ function inherit(ctx, t, ev) {
   if (ev !== null || Math.sin(t * 0.9) > 0.9) { P(ctx, 149 + sw, 68, '#ff5548'); P(ctx, 151 + sw, 68, '#ff5548'); }
   // small one, over the roof ridge and back
   const ridge = (s) => { const x = wrap(s, 420) - 60, k = Math.abs(x - 150); return [x, k < 39 ? 21 + 34 * (k / 39) ** 0.8 : k < 82 ? 40 + Math.abs(k - 56) * 0.75 : 60 + (k - 82) * 0.6]; };
-  centipede(ctx, ridge, t * 13 + 120, 11, 3, t);
+  centipede(ctx, ridge, t * 13 + 120, 15, 3, t);
   ctx.drawImage(leaves(), Math.round(Math.sin(t * 0.6) * 1.5), 0);
   for (let i = 0; i < 5; i++) { // mist
     ctx.globalAlpha = 0.1; const x = wrap(t * (5 + i * 2) + i * 90, 420) - 90; ellipse(ctx, x, 104 + i * 5, 70, 5, '#e8b0a0'); ellipse(ctx, x + 30, 102 + i * 5, 40, 4, '#e8b0a0'); ctx.globalAlpha = 1;
   }
   for (let i = 0; i < 12; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2 + i * 2.2), x = wrap(i * 53 + Math.sin(t * 0.5 + i) * 14, 300), y = 78 + (i * 17) % 44 + Math.sin(t * 0.9 + i * 3) * 5; if (a > 0.4) { P(ctx, x, y, '#fff2a8'); glow(ctx, x, y, 4, '#c9b040', 0.12 * a, 2); } }
-  if (ev !== null) centipede(ctx, (s) => [s - 80, 66 + Math.sin(s * 0.028 + 0.8) * 34], ev * 780, 18, 15, t);
+  if (ev !== null) centipede(ctx, (s) => [s - 80, 66 + Math.sin(s * 0.028 + 0.8) * 34], ev * 800, 24, 15, t);
 }
 
 /* ------------------------------------------------ the one on the green throne */

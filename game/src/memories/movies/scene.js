@@ -126,7 +126,7 @@ export function cinemaScene(m) {
           for (let i = 0; i < 40; i++) { const b = (i / 40) * a - 1.57; poly(ctx, [[cx, cy], [cx + Math.cos(b) * 170, cy + Math.sin(b) * 170], [cx + Math.cos(b + 0.17) * 170, cy + Math.sin(b + 0.17) * 170]].map(([x, y]) => [Math.max(SX, Math.min(SX + FW, x)), Math.max(SY, Math.min(SY + FH, y))]), '#b3a493'); }
           R(ctx, SX, cy, FW, 1, C.ink); R(ctx, cx, SY, 1, FH, C.ink);
           for (const r of [48, 42]) for (let i = 0; i < 200; i++) P(ctx, cx + Math.cos(i * 0.0314) * r, cy + Math.sin(i * 0.0314) * r, C.ink);
-          centre(ctx, String(Math.max(1, n)), cx + 4, cy - 27, C.ink, 8);
+          centre(ctx, String(Math.max(1, n)), cx, cy - 27, C.ink, 8);
           if (Math.sin(t * 60) > 0.6) R(ctx, SX + ((t * 977) % FW), SY, 1, FH, '#fffaf0');
         }
       }
