@@ -3,7 +3,7 @@ import { mealMemory } from './meals/memory.js';
 import { BOWL } from './meals/food.js';
 
 export default mealMemory({
-  date: '2026-02-14', title: 'มื้อค่ำวันวาเลนไทน์', theme: 'valentine', place: ['izakaya', 'ร้านอาหารญี่ปุ่นคืนวาเลนไทน์'], time: [19, 48], photos: ['0214-1'],
+  date: '2026-02-14', title: 'มื้อค่ำวันวาเลนไทน์', theme: 'valentine', place: ['izakaya', 'ร้านอาหารญี่ปุ่นคืนวาเลนไทน์'], time: [19, 48],
   room: { table: { main: 'sashimi', left: ['takoyaki', 'soy'], right: ['gyoza', 'soy'] }, menu: ['sashimi', 'takoyaki', 'gyoza'], floor: 'hearts' },
   text: {
     table: 'แซลมอนชามโต ทาโกะยากิ และเกี๊ยวซ่า ลองคีบแบ่งกันดู',
