@@ -26,7 +26,7 @@ function paint() {
     roses: ROSES.map(([, , r0, t]) => [1, 2, 3].map((s) => brickRose(r0, t, s))),
   };
 }
-const PARTS = ROSES.map(([x, y, r], i) => ({ id: i, x: X + x - r + 4, y: Y + y - r + 4, w: r * 2 - 8, h: r * 2 - 8 }));
+const PARTS = ROSES.map(([x, y, r], i) => ({ id: 'rose' + i, x: X + x - r + 4, y: Y + y - r + 4, w: r * 2 - 8, h: r * 2 - 8 }));
 const SAY = ['แกร๊ก ดอกแรกเข้าที่แล้ว', 'กลีบโค้งๆ ต่อทีละชิ้น', 'เริ่มเป็นช่อแล้ว', 'ครึ่งช่อแล้ว', 'ดอกนี้แน่นเปรี๊ยะ', 'อีกสามดอก', 'ใกล้ครบแล้ว', 'ดอกสุดท้าย'];
 
 export const brickScene = closeup({
@@ -42,7 +42,8 @@ export const brickScene = closeup({
       if (Math.floor(st.k[i]) > was) { api.sfx(st.k[i] >= 3 ? 'sparkle' : 'step'); fx.sparks(X + ROSES[i][0], Y + ROSES[i][1], 6, [REDS[4], '#ff8a78', GREENS[3]], 60); }
     });
   },
-  tap(i, st, fx, api) {
+  tap(id, st, fx, api) {
+    const i = +id.slice(4);
     if (st.on[i]) { fx.sparks(X + ROSES[i][0], Y + ROSES[i][1], 10, ['#ff8a78', '#fffaf0'], 60); api.sfx('pop'); return 'กุหลาบตัวต่อ เงาวับทุกกลีบ'; }
     st.on[i] = true; api.sfx('pop');
     return SAY[Math.min(7, st.n++)];
