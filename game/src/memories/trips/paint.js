@@ -119,11 +119,3 @@ export function lightLayer(base, pools) {
   g.putImageData(im, 0, 0);
   return c;
 }
-
-/** The calendar page that hangs in every place. */
-export function calendarPage(g, x, y, day) {
-  const r = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
-  r('#2e2036', 0, 0, 24, 30); r('#fffaf0', 1, 1, 22, 28); r('#d64c48', 1, 1, 22, 7); r('#ef7a62', 1, 1, 22, 1); r('#fffaf0', 10, 3, 1, 2); r('#fffaf0', 12, 3, 1, 2); r('#fffaf0', 10, 4, 3, 1); r('#fffaf0', 11, 5, 1, 1);
-  for (let i = 1; i <= 30; i++) { const a = 3 + ((i - 1) % 7) * 3 - (i > 28 ? 0 : 0), b = 10 + Math.floor((i - 1) / 7) * 4; r(i === day ? '#d64c48' : '#9aa0b0', a, b, 2, 2); }
-  r('#d6c0b0', 1, 28, 22, 1);
-}

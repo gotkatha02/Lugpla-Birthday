@@ -7,6 +7,9 @@ import { place } from './trips/sea-place.js';
 
 const { wood: W, cream: K, gold: G, teal: T, rose: P } = RAMP;
 
+const CRAB = ['r.......r', 'rr.....rr', '.r.k.k.r.', '..rrrrr..', '.rrrwrrr.', 'r.rrrrr.r', '.r.....r.'];
+const crabX = (t) => Math.round(Math.sin(t * 0.35) * 16 + Math.sin(t * 1.1) * 3);
+
 let A = null;
 // Painted when the room is first shown, so the game itself opens quickly.
 function art16() {
@@ -33,7 +36,7 @@ function art16() {
   return A;
 }
 const shade = (g, x, y, rx) => { g.save(); g.fillStyle = PAL.shadow; g.fillRect(x - rx, y - 1, rx * 2, 3); g.restore(); };
-const MAT = { x: 388, y: 168 };
+const MAT = { x: 400, y: 176 };
 
 export default {
   id: 'sea-trip',
@@ -66,6 +69,16 @@ export default {
       id: 'sea-shells', label: 'เปลือกหอยบนทราย', x: MAT.x + 14, y: MAT.y + 10, w: 46, h: 18, solid: false, sortY: 1,
       draw(g) { g.drawImage(art16().shell, this.x, this.y + 3); g.drawImage(art16().star, this.x + 27, this.y); },
       inspect: { title: 'เปลือกหอยบนทราย', text: 'เปลือกหอยกับปลาดาวตัวเล็ก วางเรียงไว้บนผ้าปูริมหาด' },
+    },
+    {
+      id: 'sea-crab', label: 'ปูตัวเล็ก', x: 440, y: 232, w: 44, h: 16, solid: false,
+      draw(g, t) { const x = this.x + 17 + crabX(t), y = this.y + 7 - (Math.floor(t * 6) % 2); shade(g, x + 4, this.y + 14, 5); art(g, CRAB, x, y, { r: '#e2574c', k: '#2e2036', w: '#fbaa86' }); },
+      inspect: { title: 'ปูตัวเล็ก', text: 'เดินเอียงข้างไปมา เหมือนกำลังเฝ้าหาดให้เรา' },
+    },
+    {
+      id: 'sea-log', label: 'ขอนไม้ริมหาด', x: 508, y: 174, w: 64, h: 26, solid: false, sortY: 0,
+      draw() {}, // part of the place
+      inspect: { title: 'ขอนไม้ริมหาด', text: 'ที่นั่งสำหรับสองคน หันหน้าออกทะเลพอดี' },
     },
   ],
 };

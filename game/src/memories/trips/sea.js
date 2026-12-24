@@ -19,9 +19,9 @@ const SKY = {
   dusk: { sky: ['#3f3f7d', '#5f4f92', '#8d61a0', '#c0739c', '#e88d8b', '#f8b183', '#ffd48f'], sea: ['#f0ab8c', '#cf8696', '#a26e97', '#785a8d', '#564b7c', '#40406c', '#363d62'], cloud: ['#5d4c86', '#83588f', '#b3688f', '#dd8486'], lit: ['#f59a78', '#ffbf81', '#ffe3a2'], land: ['#1c1730', '#2a2142', '#3d2e55', '#573c64', '#7a5072'], isle: '#8d6296' },
 };
 
-function paintView(g, p) {
+function paintView(g, p, W = 480) {
   const n = p.sky.length;
-  for (let y = 0; y < HOR; y++) for (let x = 0; x < 480; x++) {
+  for (let y = 0; y < HOR; y++) for (let x = 0; x < W; x++) {
     const v = (y / HOR) ** 1.15 * n;
     P(g, x, y, p.sky[Math.max(0, Math.min(n - 1, Math.floor(v + (bayer(x, y) - 0.5) * 0.8)))]);
   }
@@ -36,17 +36,18 @@ function paintView(g, p) {
   };
   cloud(330, 13, 150, 13, p.cloud, 4); cloud(440, 27, 90, 9, p.cloud, 9); cloud(90, 34, 74, 5, p.cloud, 2); cloud(215, 55, 90, 4, p.cloud, 7);
   cloud(398, 57, 46, 7, p.lit, 5); cloud(430, 68, 44, 4, p.lit, 12); cloud(300, 80, 11, 8, p.lit, 3); cloud(60, 78, 62, 3, p.lit, 8); cloud(190, 86, 90, 2.4, p.lit, 6);
+  if (W > 480) { cloud(560, 40, 80, 6, p.cloud, 15); cloud(590, 74, 60, 5, p.lit, 18); }
   // Islands far off on the left.
   for (let x = 0; x < 62; x++) { const h = Math.max(0, 6 * Math.sin((x + 8) / 14) * (x < 36 ? 1 : 0), x > 38 ? 3 * Math.sin((x - 38) / 7.6) : 0); R(g, x, HOR - Math.round(h), 1, Math.round(h), p.isle); }
   // Sea, finer near the horizon.
   const m = p.sea.length;
-  for (let y = HOR; y < 270; y++) for (let x = 0; x < 480; x++) {
+  for (let y = HOR; y < 270; y++) for (let x = 0; x < W; x++) {
     const v = ((y - HOR) / 150) ** 0.75 * m, swell = Math.sin(y * 0.9 / (1 + (y - HOR) * 0.02) + Math.sin(x * 0.021 + y * 0.3) * 1.6) * 0.32;
     P(g, x, y, p.sea[Math.max(0, Math.min(m - 1, Math.floor(v + swell + (bayer(x, y) - 0.5) * 0.7)))]);
   }
-  R(g, 0, HOR, 480, 1, p.sea[1]);
-  // Wooded headland on the right with a small pier at its foot.
-  const r = rng(21);
+  R(g, 0, HOR, W, 1, p.sea[1]);
+  // Wooded headland at the right end with a small pier at its foot.
+  const r = rng(21); g.save(); g.translate(W - 480, 0);
   const ridge = (x) => HOR + 4 - 46 * Math.min(1, Math.max(0, (x - 398) / 82)) ** 0.7 - Math.sin(x * 0.4) * 2 - Math.sin(x * 0.13) * 3;
   fill(g, [[372, HOR + 5], [398, HOR + 1], [480, HOR - 6], [480, HOR + 15], [430, HOR + 13], [396, HOR + 9]], [p.land[0], ...ROCK.slice(1, 5)], (x, y) => 0.75 - (y - HOR) / 26 + Math.sin(x * 0.7 + y) * 0.12);
   for (let x = 400; x < 480; x++) for (let y = Math.round(ridge(x)); y < HOR + 3; y++) P(g, x, y, p.land[1]);
@@ -57,6 +58,7 @@ function paintView(g, p) {
   }
   R(g, 372, HOR - 1, 30, 1, p.lit[1]); for (let x = 374; x < 402; x += 4) R(g, x, HOR, 1, 4, p.land[0]);
   for (let x = 380; x < 398; x += 3) R(g, x, HOR - 3, 1, 2, p.land[1]);
+  g.restore();
 }
 
 export function rock(g, pts, seed, sun = 0) {
@@ -306,3 +308,6 @@ export const scene = {
 
 /** The view alone, used for the small painting in the room. */
 export function seaPicture() { bakeAll(); return { view: A.day, shore: A.shore, her: A.her.cap[0], me: A.me.cap[0] }; }
+
+/** The same sea, as wide as a place needs it. */
+export function wideSea(w) { const [c, g] = makeCanvas(w, 270); paintView(g, SKY.day, w); return c; }

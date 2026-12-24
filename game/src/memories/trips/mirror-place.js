@@ -2,7 +2,7 @@
 import { RAMP, PAL } from '../../art/palette.js';
 import { makeCanvas, rng } from '../../art/draw.js';
 import { R, P, line, ellipse } from '../christmas/px.js';
-import { fill, smooth, figure, lightLayer, calendarPage } from './paint.js';
+import { fill, smooth, figure, lightLayer } from './paint.js';
 import { cityPicture, NAVY, OAK, ORANGE } from './mirror.js';
 
 const PANEL = ['#8f8a86', '#aaa39b', '#c1b9ae', '#d3cbbf'], WALL = 104, INK = PAL.outline;
@@ -22,6 +22,10 @@ function paintRoom(g) {
   fill(g, [[8, 70], [326, 70], [326, WALL], [8, WALL]], PANEL, (x) => 0.7 + Math.sin(x * 0.9) * 0.12 + Math.sin(x * 0.23) * 0.12, 0.6);
   R(g, 8, 69, 318, 2, '#e6dfd2'); R(g, 8, 71, 318, 1, '#6d6666'); for (let x = 60; x < 318; x += 52) R(g, x, 72, 1, 30, PANEL[0]);
   R(g, 8, 99, 318, 5, OAK[1]); R(g, 8, 99, 318, 1, OAK[3]);
+  // Door out.
+  R(g, 283, 34, 36, 70, INK); fill(g, [[284, 35], [318, 35], [318, 104], [284, 104]], OAK, () => 0.75); R(g, 287, 38, 28, 66, INK); fill(g, [[288, 39], [314, 39], [314, 104], [288, 104]], OAK, (x, y) => 0.42 + Math.sin(x * 0.7 + Math.sin(y * 0.08) * 1.5) * 0.12, 0.5);
+  for (const y of [44, 74]) { R(g, 292, y, 18, 24, OAK[0]); R(g, 293, y + 1, 16, 22, OAK[2]); R(g, 293, y + 1, 16, 1, OAK[0]); R(g, 293, y + 22, 16, 1, OAK[4]); }
+  R(g, 309, 70, 4, 4, '#b2b9c2'); R(g, 309, 70, 2, 1, '#f5f7f4'); R(g, 286, 105, 32, 6, '#355775'); R(g, 288, 107, 28, 1, '#a9bfd2');
   // Open wardrobe.
   fill(g, [[326, 6], [472, 6], [472, 28], [326, 28]], OAK, grain); R(g, 326, 28, 146, 3, OAK[0]);
   fill(g, [[326, 28], [333, 28], [333, 112], [326, 112]], OAK, (x) => (x < 328 ? 0.95 : 0.6)); fill(g, [[465, 28], [472, 28], [472, 112], [465, 112]], OAK, (x) => (x < 467 ? 0.8 : 0.4));
@@ -65,10 +69,10 @@ function bake() {
 }
 
 export const place = {
-  id: 'mural-room', name: 'ห้องผนังลายเมือง', music: 'home',
+  name: 'ห้องผนังลายเมือง',
   FLOOR: { x: 12, y: 112, w: 456, h: 146 },
   SPAWN: { x: 224, y: 196, dir: 'down', partner: { x: 250, y: 196, dir: 'down' } },
-  CALENDAR: { x: 291, y: 28, w: 24, h: 30, hit: { x: 285, y: 22, w: 34, h: 42 }, stand: { x: 303, y: 116, dir: 'up' } },
+  EXIT: { x: 284, y: 34, w: 34, h: 70 },
   COLLIDERS: [
     { id: 'sofa', x: 18, y: 104, w: 120, h: 30 },
     { id: 'lamp', x: 146, y: 108, w: 18, h: 9 },
@@ -76,7 +80,6 @@ export const place = {
   ],
   draw(g, t = 0) {
     g.drawImage(bake().room, 0, 0);
-    calendarPage(g, 291, 28, 21); R(g, 302, 25, 2, 3, '#b2b9c2');
     for (let i = 0; i < 6; i++) { // hangers
       const x = 348 + i * 9, a = Math.round(Math.sin(t * 0.9 + i * 0.7));
       line(g, x, 42, x, 48, '#b2b9c2'); line(g, x, 48, x - 5 + a, 58, '#0e0c16'); line(g, x, 48, x + 5 + a, 58, '#0e0c16'); line(g, x - 5 + a, 58, x + 5 + a, 58, '#0e0c16'); P(g, x - 4 + a, 59, '#858b9c'); P(g, x + 4 + a, 59, '#858b9c');
