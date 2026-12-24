@@ -292,6 +292,12 @@ const OUTFITS = {
   tieDye: { top: ['#17151f', '#2b2830', '#4a444a', '#cdb79a'], leg: ['#17151f', '#1f1d28', '#2e2c38', '#3d3a48'], polo: true, badge: '#cdb79a' },
   treeHer: { top: ['#7d2138', '#a82a42', '#d8405a', '#ee6a78'], polo: true, badge: '#d8405a' },
   treeMe: { top: ['#28301c', '#3c4628', '#58643a', '#76824e'], leg: ['#17151f', '#1f1d28', '#2e2c38', '#3d3a48'], polo: true, badge: '#58643a' },
+  // tulip garden: pale pink check top with white shorts
+  gardenHer: { top: ['#c98f92', '#e3b0ae', '#f8dcd6', '#fffaf4'], leg: ['#9d9cab', '#dadde0', '#eff1ec', '#fffdf6'], polo: true, badge: '#ffffff' },
+  // car days: red T-shirt; blue polo with a dark collar and a magenta one
+  redMe: { top: ['#4a0f1c', '#741626', '#b02c38', '#d64c48'], badge: '#c5343c' },
+  blueMe: { top: ['#141c5c', '#1c2a86', '#2f4cc8', '#22222d'], badge: '#6484ea' },
+  pinkHer: { top: ['#5a1244', '#84195c', '#b83080', '#e276ae'], polo: true, badge: '#fff0f4' },
 };
 
 export function drawCharacter(ctx, who, dir, frame = 0, x = 0, y = 0, t = 0, outfit = null) {

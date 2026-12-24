@@ -26,7 +26,7 @@ const trayMat = (w, h) => sprite(w, h, (p) => { p.rect(0, 0, w, h, '#17111c'); p
 /* cfg: { table, vessel: 'grill' | 'shabu' | 'mala' | null, mats, dishes: [{ kind (or make, a painter), x, y, text, takes }],
           decor: [{ make, x, y }], bowls: [{ kind, garlic, x, y }], start, done } */
 export function mealScene(cfg) {
-  let A = null, api = {}, time = 0, dishes, flying, cooking, bowls, hearts, turn, finished;
+  let A = null, api = {}, time = 0, still = false, dishes, flying, cooking, bowls, hearts, turn, finished;
 
   function paint() {
     A = { table: tableTop(cfg.table), sticks: chopsticks(), restSticks: chopsticks(...(cfg.sticks || [])), vessel: cfg.vessel === 'grill' ? grill() : cfg.vessel ? pot(cfg.vessel) : null };
@@ -101,6 +101,18 @@ export function mealScene(cfg) {
   }
 
   return {
+    /** A pixel picture of the meal half way through, for the frame in the room. */
+    picture() {
+      if (!A) paint();
+      reset(); still = true;
+      dishes.forEach((d, i) => { d.left = Math.ceil((d.takes || 2) * (i % 2 ? 0.5 : 0.7)); });
+      if (A.vessel) dishes.map((d, i) => i).filter((i) => !dishes[i].ready).slice(0, 4).forEach((i, n) => { const [x, y] = SLOTS[n]; cooking.push({ slot: n, x: 240 + x, y: cfg.vesselY + y, t: n % 2 ? 2 : 0.6, raw: A.dishes[i].piece, done: A.dishes[i].cooked }); });
+      bowls.forEach((list, b) => [0, 1, 2].forEach((n) => { const a = n * 2.4 + b; list.push({ img: A.dishes[(n * 2 + b) % A.dishes.length].cooked, x: cfg.bowls[b].x + Math.round(Math.cos(a) * 12), y: cfg.bowls[b].y - 5 + Math.round(Math.sin(a) * 6) }); }));
+      const all = sprite(480, 270, (p) => this.draw(p.ctx, 2.3));
+      still = false; reset();
+      // Doubled, with a white border like a print, so the pixels stay crisp.
+      return sprite(992, 572, (p) => { p.rect(0, 0, 992, 572, '#fffaf0'); p.rect(14, 14, 964, 544, '#d6c0b0'); p.ctx.drawImage(all, 0, 0, 480, 270, 16, 16, 960, 540); });
+    },
     enter(a) { api = a || {}; if (!A) paint(); reset(); api.caption?.(cfg.start); },
     exit() { api.caption?.(''); },
     update(dt) {
@@ -116,7 +128,7 @@ export function mealScene(cfg) {
         for (const b of a.bits.slice(0, n)) blit(ctx, b.img, x0 + b.x, y0 + b.y);
         if (a.garnish) blit(ctx, a.garnish, x0, y0);
         const g = (time + i * 0.6) % 3.4;
-        if (d.left && g < 0.5) { const s = g < 0.15 || g > 0.35 ? 1 : 3, x = x0 + a.base.width - 10, y = y0 + 6; ctx.fillStyle = '#fffbe0'; ctx.fillRect(x - s, y, s * 2 + 1, 1); ctx.fillRect(x, y - s, 1, s * 2 + 1); }
+        if (d.left && g < 0.5 && !still) { const s = g < 0.15 || g > 0.35 ? 1 : 3, x = x0 + a.base.width - 10, y = y0 + 6; ctx.fillStyle = '#fffbe0'; ctx.fillRect(x - s, y, s * 2 + 1, 1); ctx.fillRect(x, y - s, 1, s * 2 + 1); }
       });
       if (A.vessel) drawVessel(ctx, t);
       for (const c of cooking) {

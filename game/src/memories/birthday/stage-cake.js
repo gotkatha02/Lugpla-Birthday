@@ -1,7 +1,8 @@
 // Blow out seven candles. Each one brings up the next line of the birthday wish.
 import { RAMP, PAL } from '../../art/palette.js';
 import { sprite, canvas, blit, halo, tone, gradient, tilt, rng, ease, backOut, clamp, shadow } from './px.js';
-import { bigCake, candle, flames, balloon, polaroid, pennant, peg, shades, CAKE, CANDLES, COUNT, gift } from './sprites.js';
+import { bigCake, candle, flames, balloon, polaroid, pennant, peg, shades, CAKE, CANDLES, gift } from './sprites.js';
+import { COUNT } from './pictures.js';
 import { Particles, twinkle, wipe } from './fx.js';
 import { TEXT } from './text.js';
 
@@ -32,7 +33,7 @@ function build() {
     p.rect(0, TABLE + 24, 480, 1, RAMP.cream[1]);
     shadow(p.ctx, CX + CAKE.cx + 6, TABLE + 14, 50, 5, '#c9b2ad');
   });
-  // strings that carry the photos and pennants
+  // strings that carry the pictures and pennants
   const front = sprite(480, 130, p => {
     p.curve(0, 6, 120, 34, 240, 8, RAMP.wood[2]); p.curve(240, 8, 340, 30, 436, 4, RAMP.wood[2]);
     PAL.party.concat(PAL.party, PAL.party, PAL.party).slice(0, 18).forEach((c, i) => {
@@ -56,7 +57,7 @@ function build() {
 }
 
 const shuffled = () => {
-  const a = Array.from({ length: COUNT }, (_, i) => i + 1);
+  const a = Array.from({ length: COUNT }, (_, i) => i);
   for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
@@ -64,13 +65,21 @@ const shuffled = () => {
 export function cakeStage({ caption, sfx, go, progress }) {
   const A = build(), fx = new Particles(), r = rng(7);
   let queue = shuffled(), lit = CANDLES.map(() => 1), said = 0, dim = 0, time = 0, swapAt = 3.2, swapI = 0, doneAt = null, giftAt = null;
-  const nextPhoto = () => { if (!queue.length) queue = shuffled(); return queue.pop(); };
-  const cards = SLOTS.map(([x, y, deg], i) => ({ x, y, deg, img: tilt(polaroid(nextPhoto()), deg), born: 0.25 + i * 0.13, flip: 1, next: null }));
+  // never hang a picture that is already on the wall
+  const shown = new Map();
+  const nextPhoto = slot => {
+    for (let tries = 0; ; tries++) {
+      if (!queue.length) queue = shuffled();
+      const n = queue.pop();
+      if (tries > 30 || ![...shown.values()].includes(n)) { shown.set(slot, n); return n; }
+    }
+  };
+  const cards = SLOTS.map(([x, y, deg], i) => ({ x, y, deg, i, img: tilt(polaroid(nextPhoto(i)), deg), born: 0.25 + i * 0.13, flip: 1, next: null }));
   const air = Array.from({ length: 9 }, (_, i) => ({ x: r() * 480, y: r() * 300, v: 7 + r() * 8, p: r() * 6, img: A.balloons[i % 5] }));
   progress.blown = false; // coming back lights the candles again
   caption(TEXT.counter(7));
 
-  const turn = c => { if (!c.next) { c.next = tilt(polaroid(nextPhoto()), c.deg); c.flip = 0; } };
+  const turn = c => { if (!c.next) { c.next = tilt(polaroid(nextPhoto(c.i)), c.deg); c.flip = 0; } };
   const blow = i => {
     lit[i] = 0;
     const c = CANDLES[i];

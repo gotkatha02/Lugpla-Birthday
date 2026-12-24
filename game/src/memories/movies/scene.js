@@ -60,7 +60,7 @@ export function corn(ctx, x, y, i = 0) {
 
 /* ---- a ticket, 150 x 112 ---- */
 const stubs = new Map();
-function ticket(m, seat) {
+export function ticket(m, seat) {
   const key = m.id + seat;
   if (!stubs.has(key)) stubs.set(key, bake(150, 112, (ctx) => {
     const B = '#2f55b0', L = '#6a7fb8', I = '#2a2338';
