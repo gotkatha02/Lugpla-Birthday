@@ -2,6 +2,7 @@
 const PAL = { k: '#43293a', r: '#e8697d', w: '#fffaf0', g: '#c79a6b', b: '#4f7fc0' };
 const MAPS = {
   calendar: ['..k......k..', '.kkkkkkkkkk.', 'krrrrrrrrrrk', 'krrrrrrrrrrk', 'kkkkkkkkkkkk', 'kwwwwwwwwwwk', 'kwwrwwwrwwwk', 'kwrrrwrrrwwk', 'kwwrrrrrwwwk', 'kwwwrrrwwwwk', 'kwwwwrwwwwwk', 'kkkkkkkkkkkk'],
+  home: ['.....rr.....', '....rrrr....', '...rrrrrr...', '..rrrrrrrr..', '.rrrrrrrrrr.', 'rrrrrrrrrrrr', '.kwwwwwwwwk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kkkkkkkkkk.'],
   swap: ['............', '...bb.......', '..bbb.......', '.bbbbbbbbb..', '.bbbbbbbbb..', '..bbb.......', '...bb..rr...', '.......rrr..', '..rrrrrrrrr.', '..rrrrrrrrr.', '.......rrr..', '.......rr...'],
   sound: ['.....k......', '....kk...k..', '...kkk....k.', 'kkkkkk.k..k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk.k..k.', '...kkk....k.', '....kk...k..', '.....k......'],
   mute: ['.....k......', '....kk......', '...kkk......', 'kkkkkk.r...r', 'kkkkkk..r.r.', 'kkkkkk...r..', 'kkkkkk...r..', 'kkkkkk..r.r.', 'kkkkkk.r...r', '...kkk......', '....kk......', '.....k......'],

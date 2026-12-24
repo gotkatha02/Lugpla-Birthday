@@ -98,11 +98,22 @@ const page = (by) => { ym += by; renderCalendar(); sfx('blip'); };
 $('cal-prev').onclick = () => page(-12);
 $('cal-next').onclick = () => page(12);
 
+/* ---- the front door: every place we have been ---- */
+export function openPlaces(list, pick) {
+  $('places-list').replaceChildren(...list.map((x) => {
+    const b = Object.assign(document.createElement('button'), { className: 'pbtn' }), t = document.createElement('span');
+    t.append(x.place.name, Object.assign(document.createElement('small'), { textContent: `${x.title} · ${dateParts(x.date).short}` }));
+    b.append(t); b.onclick = () => { hide(true); pick(x); }; return b;
+  }));
+  show($('places')); sfx('open');
+}
+
+const side = (by) => { if (open === $('panel')) turn(by); else if (open === $('calendar')) page(by); };
 /** Keys while a modal is up. */
 export function modalKey(e) {
   if (e.key === 'Escape') hide();
-  else if (e.key === 'ArrowLeft') open === $('panel') ? turn(-1) : page(-1);
-  else if (e.key === 'ArrowRight') open === $('panel') ? turn(1) : page(1);
+  else if (e.key === 'ArrowLeft') side(-1);
+  else if (e.key === 'ArrowRight') side(1);
   else if (e.key === 'Tab') {
     const f = [...open.querySelectorAll('button')].filter((b) => b.offsetParent);
     const i = f.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
@@ -122,5 +133,5 @@ export function warpCard(memory) {
   $('warp').hidden = !memory;
   if (!memory) return;
   const d = dateParts(memory.date);
-  $('warp-month').textContent = d.month; $('warp-day').textContent = d.d; $('warp-year').textContent = d.be; $('warp-title').textContent = memory.title;
+  $('warp-month').textContent = d.month; $('warp-day').textContent = d.d; $('warp-year').textContent = d.be; $('warp-title').textContent = memory.place ? `${memory.title}\n${memory.place.name}` : memory.title;
 }
