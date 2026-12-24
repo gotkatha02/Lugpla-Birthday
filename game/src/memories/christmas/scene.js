@@ -86,6 +86,26 @@ function backdrop() {
   });
 }
 
+/** The snowy window and the table, shared by the close-up views. */
+export function drawBackdrop(ctx, t) {
+  backdrop();
+  ctx.drawImage(sky, 0, 0);
+  for (const f of FLAKES) R(ctx, ((f.x + Math.sin(t * 0.6 + f.p) * 8) % 480 + 480) % 480, (f.y + t * f.v) % 200, f.s, f.s, f.s > 1 ? C.i3 : C.i1);
+  ctx.drawImage(room, 0, 0);
+  // string lights over the window
+  let px = 0, py = 3;
+  for (let i = 1; i <= 40; i++) {
+    const x = i * 12, y = 3 + Math.round(Math.sin(((i % 10) / 10) * Math.PI) * 9);
+    line(ctx, px, py, x, y, C.g0);
+    const c = [C.r4, C.y2, C.g4, C.i1, C.pink][i % 5], on = Math.sin(t * 2 + i * 2.1) > -0.4;
+    R(ctx, x - 1, y + 1, 3, 1, C.g1); R(ctx, x - 1, y + 2, 3, 3, on ? c : C.m2); if (on) { P(ctx, x - 1, y + 2, C.y3); glow(ctx, x, y + 3, 7, c, 0.1, 2); }
+    px = x; py = y;
+  }
+  for (let i = 0; i < 3; i++) { // steam from the cocoa
+    const k = (t * 0.35 + i / 3) % 1; ctx.globalAlpha = 0.45 * (1 - k); R(ctx, 23 + i * 4 + Math.sin(t * 2 + i * 2 + k * 5) * 2, 226 - k * 22, 2, 3, C.i3); ctx.globalAlpha = 1;
+  }
+}
+
 const st = {};
 let api = null, tune = false;
 function setTune(on) { tune = on; setMusic(on ? 'musicbox' : 'christmas'); duck(!on); }
@@ -167,23 +187,8 @@ export const scene = {
     hearts(dt);
   },
   draw(ctx) {
-    backdrop();
     const t = st.t;
-    ctx.drawImage(sky, 0, 0);
-    for (const f of FLAKES) R(ctx, ((f.x + Math.sin(t * 0.6 + f.p) * 8) % 480 + 480) % 480, (f.y + t * f.v) % 200, f.s, f.s, f.s > 1 ? C.i3 : C.i1);
-    ctx.drawImage(room, 0, 0);
-    // string lights over the window
-    let px = 0, py = 3;
-    for (let i = 1; i <= 40; i++) {
-      const x = i * 12, y = 3 + Math.round(Math.sin(((i % 10) / 10) * Math.PI) * 9);
-      line(ctx, px, py, x, y, C.g0);
-      const c = [C.r4, C.y2, C.g4, C.i1, C.pink][i % 5], on = Math.sin(t * 2 + i * 2.1) > -0.4;
-      R(ctx, x - 1, y + 1, 3, 1, C.g1); R(ctx, x - 1, y + 2, 3, 3, on ? c : C.m2); if (on) { P(ctx, x - 1, y + 2, C.y3); glow(ctx, x, y + 3, 7, c, 0.1, 2); }
-      px = x; py = y;
-    }
-    for (let i = 0; i < 3; i++) { // steam from the cocoa
-      const k = (t * 0.35 + i / 3) % 1; ctx.globalAlpha = 0.45 * (1 - k); R(ctx, 23 + i * 4 + Math.sin(t * 2 + i * 2 + k * 5) * 2, 226 - k * 22, 2, 3, C.i3); ctx.globalAlpha = 1;
-    }
+    drawBackdrop(ctx, t);
     drawFactory(ctx, st);
     // the lamps warm the table
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07 * st.lamp;
