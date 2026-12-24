@@ -20,3 +20,7 @@ music: 'home',                         // optional song name from core/audio.js,
 `objects`, `drawBack`, `drawFront`, `outfit` and scenes work as in the house, in room coordinates (x runs from 0 to `width`). A scene's own canvas is still 480x270. The core adds the exit, a home button and the entry in the front door's list. Draw something at `EXIT` that reads as a way out. The house, its door, calendar and furniture are not drawn.
 
 Bake still scenery into an offscreen canvas once, in `preload()` or on first draw. Portrait phones show about 240px of the width, so every stretch of that size needs something to look at.
+
+## Several memories on one date
+
+Two memories may share a `date`, for example gifts at home and a dinner in a restaurant (`valentine.js` and `meal-0214.js`). Tapping that day in the calendar asks which one to visit, and the way home from the place leads to the house room of the same date. An object with `goto: '<memory id>'` instead of `inspect` warps straight to that memory.

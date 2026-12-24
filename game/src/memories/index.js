@@ -2,6 +2,7 @@
 const LOADERS = [
   () => import('./meal-0207.js'),
   () => import('./valentine.js'),
+  () => import('./meal-0214.js'),
   () => import('./thai-shirts.js'),
   () => import('./meal-0721.js'),
   () => import('./meal-0727.js'),

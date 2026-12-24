@@ -2,6 +2,7 @@
 import { RAMP as R, PAL } from '../../art/palette.js';
 import { sprite, rng } from '../birthday/px.js';
 import { DISH, DECOR, grill, pot, BOWL } from './food.js';
+import { heartBalloon } from '../gifts/art.js';
 
 const shrink = (img, w, h) => sprite(w, h, (p) => { p.ctx.imageSmoothingEnabled = true; p.ctx.imageSmoothingQuality = 'high'; p.ctx.drawImage(img, 0, 0, w, h); });
 // Shrinking blurs edges; this makes every pixel solid or empty again and adds the outline.
@@ -84,6 +85,11 @@ export const FLOOR = {
     p.each(3, 21, 36, 17, (x, y) => (Math.abs(x - 20.5) > 17.5 - (y - 21) * 0.2 ? null : ((x >> 2) + (y >> 1)) % 2 ? R.wood[4] : R.wood[3])); p.rect(2, 20, 38, 3, R.wood[5]); p.outline();
   }),
   crackers: () => DECOR.crackers(0.62),
+  hearts: () => sprite(44, 72, (p) => {
+    p.curve(13, 32, 14, 50, 22, 64, R.cream[1]); p.curve(31, 24, 30, 48, 22, 64, R.cream[1]);
+    p.draw(heartBalloon(11, R.red.slice(1)), 18, 0); p.draw(heartBalloon(10, R.rose.slice(1)), 1, 11);
+    p.rect(16, 63, 12, 8, PAL.outline); p.rect(17, 64, 10, 6, R.gold[2]); p.rect(17, 64, 10, 1, R.gold[4]);
+  }),
   chilies: () => sprite(40, 42, (p) => {
     const r = rng(3);
     for (let i = 0; i < 15; i++) { const x = 6 + r() * 26, y = 6 + r() * 12; p.line(x, y, x + r() * 10 - 5, y + 9, R.red[2 + (i % 3)], 3); p.rect(x - 1, y - 2, 2, 3, R.green[3]); }

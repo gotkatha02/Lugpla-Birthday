@@ -164,6 +164,36 @@ export const DISH = {
   beefBox: meatTray(66, 46, BOWL.white, 'beef', 5),
   porkBox: meatTray(66, 46, BOWL.white, 'pork', 4),
   marbled: meatTray(76, 40, BOWL.white, 'pork', 6),
+  // 14 February: salmon bowl, takoyaki under bonito flakes, gyoza on shredded cabbage.
+  sashimi() {
+    const base = sprite(94, 72, (p) => { p.line(74, 24, 82, 2, R.green[2], 4); p.line(74, 24, 81, 3, R.green[4], 1); p.line(80, 28, 91, 10, R.green[1], 4); p.line(80, 28, 90, 11, R.green[3], 1); p.outline(); p.draw(bowl(42, 26, BOWL.cream, 9), 3, 9); p.ell(47, 36, 34, 19, grain(['#c4dbec', '#e6eee8', '#fffaf0'], 5)); });
+    const at = [[12, 17], [32, 14], [52, 17], [16, 26], [38, 24], [58, 27], [24, 35], [46, 35]];
+    const garnish = sprite(94, 72, (p) => { const r = rng(4); for (let i = 0; i < 16; i++) p.ell(57 + r() * 13, 44 + r() * 7, 2, 1.8, R.green[1 + (i % 3)]); p.ball(76, 38, 5, 4, ['#6d9a5a', '#a3c47c', '#cfe0a2'], 0.5); });
+    return { base, bits: at.map(([x, y], i) => ({ img: salmonSlab(23, 11, i * 2), x, y })), garnish, piece: salmonSlab(22, 10, 1), cooked: salmonSlab(22, 10, 1) };
+  },
+  takoyaki() {
+    const ball = sprite(24, 24, (p) => {
+      p.ball(12, 13, 9, 8.5, ['#5f3420', '#8a4e28', '#b87438', '#dc9c50', '#f3c67c'], 0.5, 0.02);
+      p.ell(12, 9, 7.5, 4.5, (x, y, nx, ny) => (Math.hypot(nx, ny) > 0.86 + Math.sin(x * 2) * 0.1 ? null : tone(['#3a1a14', '#5a2a1a', '#7a3c22'], 0.7 - ny * 0.3, x, y)));
+      p.line(6, 9, 11, 6, '#fff2c4'); p.line(9, 12, 16, 7, '#fff2c4'); p.line(14, 12, 18, 9, '#fff2c4');
+      for (const [x, y] of [[8, 5], [13, 4], [16, 7], [11, 9]]) { p.line(x, y, x + 3, y - 2, '#e8b89a'); p.px(x + 1, y, '#c9825c'); } p.px(7, 8, R.green[3]); p.px(14, 10, R.green[3]);
+      p.outline();
+    });
+    const base = tray(92, 48, ['#3c3b50', '#5b5e74', '#747987', '#9a9fae', '#c4c8cc'], 5), c = base.getContext('2d');
+    c.drawImage(heap(17, 11, grain(['#a3c47c', '#cfe0a2', '#eaf2c8', '#fbf8e0'], 7), 0.35), 54, 13);
+    return { base, bits: [[8, 6], [29, 5], [50, 6], [18, 20], [40, 21]].map(([x, y]) => ({ img: ball, x, y })), piece: ball, cooked: ball };
+  },
+  gyoza() {
+    const g = sprite(24, 32, (p) => {
+      p.ell(12, 16, 10, 14, (x, y, nx, ny) => (nx < -0.62 + ny * ny * 0.4 ? null : tone(['#8a5230', '#b98048', '#dcb27a', '#f2d8a8', '#fbeccb'], 0.86 - Math.max(0, nx) * 0.75 - Math.abs(ny) * 0.12, x, y, 0.5)));
+      for (let i = 0; i < 6; i++) p.line(6, 7 + i * 3.6, 10, 8 + i * 3.6, '#b98048');
+      p.outline();
+    });
+    const base = tray(104, 50, BOWL.black, 5), r = rng(8), c = base.getContext('2d');
+    c.drawImage(sprite(92, 38, (p) => { for (let i = 0; i < 260; i++) { const x = 4 + r() * 80, y = 4 + r() * 28; p.line(x, y, x + r() * 12 - 6, y + r() * 6 - 3, ['#cfe0a2', '#eaf2c8', '#fffaf0', '#a3c47c'][i % 4]); } }), 7, 6);
+    return { base, bits: row([g, g, g, g], 7, 8, 22), piece: small(g, 24), cooked: small(g, 24) };
+  },
+  soy() { const base = bowl(20, 13, BOWL.black, 4); base.getContext('2d').drawImage(heap(15, 8, (x, y, nx, ny) => (nx + ny < -0.7 ? '#8a5a4a' : tone(['#1f1216', '#321a1a', '#4a2622'], 0.6 - ny * 0.3, x, y)), 0), 6, 5); return { base, bits: [], piece: salmonSlab(12, 6, 1), cooked: null }; },
   rolls() { const r = roll(); return { base: plate(29, 20), bits: [{ img: r, x: 9, y: 8 }, { img: r, x: 27, y: 11 }, { img: r, x: 12, y: 21 }, { img: r, x: 29, y: 24 }], piece: r, cooked: r }; },
 };
 

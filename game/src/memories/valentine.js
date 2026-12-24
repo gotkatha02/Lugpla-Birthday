@@ -1,10 +1,10 @@
-// Valentine's Day, 14 February 2026: the gifts and the dinner.
+// Valentine's Day, 14 February 2026: the gifts at home. The dinner that evening is meal-0214.js.
 import { RAMP as R, PAL } from '../art/palette.js';
 import { SLOTS } from '../art/layout.js';
 import { sprite, blit, shadow, tone, rng } from './birthday/px.js';
 import { twinkle } from './birthday/fx.js';
 import { shirt, hanger, smallBouquet, heartBalloon, inHeart } from './gifts/art.js';
-import { sideTable, dinner, garland } from './valentine/room.js';
+import { sideTable, dinnerInvite, garland } from './valentine/room.js';
 import { bouquetScene } from './valentine/bouquet.js';
 import { perfumeScene } from './valentine/perfume.js';
 
@@ -14,7 +14,7 @@ const { diningTable, coffeeTable, corner, frontLeft, frontCentre, wallMain, wall
 let A = null;
 function paint() {
   A = {
-    bouquet: smallBouquet(), shirt: shirt(46, 'red'), hanger: hanger(30), table: sideTable(), dinner: dinner(), garland: garland(wallBed.w),
+    bouquet: smallBouquet(), shirt: shirt(46, 'red'), hanger: hanger(30), table: sideTable(), dinner: dinnerInvite(), garland: garland(wallBed.w),
     balloons: [heartBalloon(11, R.red.slice(1)), heartBalloon(9, R.rose.slice(1)), heartBalloon(10, R.rose.slice(1, 5)), heartBalloon(8, R.cream)],
     petals: sprite(76, 50, (p) => {
       // Rose petals scattered into a heart.
@@ -81,9 +81,9 @@ export default {
       inspect: { title: 'ถุงหอม KARMAKAMET', images: photo('perfume'), text: 'กล่องถุงหอมสีเข้ม กับซองจดหมายสีขาวหนึ่งซอง', scene: perfumeScene, sceneLabel: 'เปิดกล่อง' },
     },
     {
-      id: 'val-dinner', label: 'มื้อค่ำวาเลนไทน์', x: diningTable.cx - 28, y: diningTable.baseY - 24, w: 56, h: 26, solid: false, sortY: diningTable.sortY,
+      id: 'val-dinner', label: 'ไปมื้อค่ำที่ร้าน', x: diningTable.cx - 28, y: diningTable.baseY - 24, w: 56, h: 26, solid: false, sortY: diningTable.sortY,
       draw(ctx, t) { blit(ctx, A.dinner, this.x, this.y); flame(ctx, this.x + 27, this.y + 1, t); },
-      inspect: { title: 'มื้อค่ำวันวาเลนไทน์', images: photo('dinner'), text: 'แซลมอนซาชิมิ ทาโกะยากิ และเกี๊ยวซ่า' },
+      goto: 'meal-0214',
     },
     {
       id: 'val-balloons', label: 'ลูกโป่งหัวใจ', x: frontLeft.cx - 26, y: frontLeft.baseY - 74, w: 52, h: 74, solid: true, collider: { x: frontLeft.cx - 10, y: frontLeft.baseY - 8, w: 20, h: 8 },

@@ -24,21 +24,14 @@ export const sideTable = () => sprite(42, 50, (p) => {
   }), 1, 9);
 });
 
-// Salmon bowl, takoyaki plate and gyoza tray, seen from the front.
-export const dinner = () => sprite(56, 28, (p) => {
-  // candle
-  p.rect(25, 4, 5, 10, R.rose[3]); p.rect(25, 4, 1, 10, R.rose[5]); p.rect(29, 4, 1, 10, R.rose[1]);
-  // salmon
-  p.each(35, 9, 20, 11, (x, y) => (((x - 45) / 9.5) ** 2 + ((y - 9) / 10) ** 2 <= 1 ? tone(R.wall, 0.86 - (x - 36) * 0.02 - (y - 9) * 0.03, x, y, 0.3) : null));
-  p.ell(45, 9, 9.5, 3, R.cream[1]);
-  for (const [x, y] of [[39, 7], [43, 5], [48, 5], [41, 8], [46, 8], [51, 7]]) { p.ball(x, y, 3, 2.4, ['#b8432e', '#e0603a', '#f58a55', '#ffb283'], 0.3); p.line(x - 1, y - 1, x + 1, y, '#ffd6b8'); }
-  p.rect(50, 1, 2, 5, R.green[3]); p.rect(37, 9, 3, 2, R.green[2]);
-  // takoyaki
-  p.ell(11, 11, 10, 4, R.steel[2]); p.ell(11, 10, 9, 3, R.steel[3]);
-  for (const x of [5, 11, 17]) { p.ball(x, 8, 3, 3, R.wood.slice(1, 6), 0.3); p.px(x - 1, 6, R.cream[4]); p.px(x + 1, 7, R.wood[0]); p.px(x, 5, '#e8b89a'); }
-  // gyoza
-  p.rect(12, 18, 32, 8, R.ink[1]); p.rect(13, 18, 30, 1, R.ink[3]); p.rect(14, 20, 28, 4, R.green[5]);
-  for (const x of [17, 24, 31, 38]) { p.ball(x, 21, 3, 2.6, ['#a9744a', '#d6a874', '#f0d2a2', '#fbe8c6'], 0.3); p.rect(x - 1, 23, 3, 1, '#a9744a'); }
+// On the dining table: a candle, and an invitation to the dinner out.
+export const dinnerInvite = () => sprite(56, 28, (p) => {
+  p.rect(25, 4, 5, 18, R.rose[3]); p.rect(25, 4, 1, 18, R.rose[5]); p.rect(29, 4, 1, 18, R.rose[1]); p.ell(27, 23, 7, 2.4, R.gold[2]); p.ell(27, 22, 6, 1.6, R.gold[4]); p.rect(25, 19, 5, 3, R.rose[3]);
+  // folded card with a fish and a heart
+  p.rect(2, 8, 20, 17, R.cream[4]); p.rect(2, 8, 20, 2, R.red[3]); p.rect(2, 24, 20, 1, R.cream[1]); p.rect(12, 10, 1, 14, R.cream[2]);
+  p.map(['.oo..o', 'ooooo.', '.oo..o'], { o: '#e0603a' }, 4, 15); p.map(['h.h', 'hhh', '.h.'], { h: R.red[3] }, 16, 15);
+  // chopsticks on a rest
+  p.line(35, 12, 53, 19, R.red[2], 2); p.line(35, 16, 53, 22, R.red[3], 2); p.rect(38, 17, 5, 3, R.teal[3]);
   p.outline(PAL.outline);
 });
 

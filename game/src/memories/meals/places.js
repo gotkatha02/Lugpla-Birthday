@@ -82,6 +82,31 @@ const PLACES = {
     counter: () => counter(122, R.wood, R.wood, (p) => { spread(p, [[mini(full('miso'), 20), 6, 45], [mini(full('salad'), 20), 30, 45], [mini(full('tempura'), 26), 54, 45]]); box(p, 90, 20, 24, 24, R.steel, 3); p.rect(94, 17, 16, 4, LINE); p.rect(95, 18, 14, 2, R.steel[4]); p.rect(98, 32, 8, 5, R.red[3]); }),
     steam: [[444, 44]], bench: [R.wood, R.blue], tableRamp: R.wood, side: [['miso', 20], ['kimchi', 18]],
   },
+  // 14 February: a small Japanese dinner place at night, warm lamps and a salmon counter.
+  izakaya: {
+    lamp: { img: () => paperLamp(['#b0693a', '#dc9c50', '#f6cf86', '#fff0c0', '#fffaf0'], 16, 26), at: [[238, 0], [284, 6], [330, 0]], glow: '#ffb45a' },
+    light: { base: '#b89cae', pools: [[240, 150, 140, '#5a4024'], [402, 80, 92, '#5a4020'], [85, 210, 70, '#33261a'], [407, 210, 70, '#33261a'], [50, 90, 60, '#33261a']] }, door: [R.rose, 'fish'], chairs: [['#2a1a1e', '#3f2530', '#5f3836', '#7a4a3e', '#96604a'], R.rose], corner: ['bamboo', 'flowers'],
+    shell(p) {
+      planks(p, ['#2e1f26', '#46302f', '#5a3d36', '#6e4c3e', '#835c48'], 13, 17); plaster(p, ['#7a5a48', '#93705a', '#a98468', '#bc977a']);
+      p.rect(8, 66, 464, 31, LINE); p.each(8, 67, 464, 28, (x, y) => (x % 14 === 0 ? '#2a1a1e' : x % 14 === 1 ? '#7a4a3e' : tone(['#46302f', '#573a36', '#67463c'], 0.8 - (y - 67) / 40, x, y))); p.rect(8, 66, 464, 2, '#96604a');
+      for (const x of [8, 80, 224, 338]) beam(p, x, 5, 6, 91); beam(p, 8, 9, 464, 5);
+      // the street outside: rows of windows, a moon and three lit lanterns
+      const v = [240, 20, 88, 48]; p.each(...v, (x, y) => tone(['#5e3063', '#3a2a5c', '#231a40', '#17122e'], (68 - y) / 48, x, y)); p.ell(312, 31, 6, 6, '#fff2c4'); p.ell(309, 29, 5, 5, '#2a2048');
+      cityRow(p, 240, 36, 88, 32, 21, '#1d1634', ['#ffdd8a', '#f6b5b0', '#ffb45a']); for (const x of [250, 262, 274]) { p.rect(x + 3, 44, 1, 4, LINE); p.ball(x + 3, 52, 4, 5, R.red.slice(2), 0.3, 0.1); } pane(p, ...v, R.wood);
+      // shelf of cups, then wooden name strips over the salmon counter
+      p.rect(346, 32, 116, 4, LINE); p.rect(347, 33, 114, 2, R.wood[4]);
+      for (let i = 0; i < 8; i++) { const c = [BOWL.teal, BOWL.cream, BOWL.brown, BOWL.white][i % 4], x = 350 + i * 14; p.rect(x, 22 + (i % 2) * 2, 10, 10 - (i % 2) * 2, LINE); p.rect(x + 1, 23 + (i % 2) * 2, 8, 9 - (i % 2) * 2, c[2]); p.rect(x + 1, 23 + (i % 2) * 2, 8, 1, c[4]); p.rect(x + 1, 24 + (i % 2) * 2, 2, 7 - (i % 2) * 2, c[3]); }
+      for (let i = 0; i < 6; i++) { const x = 352 + i * 18; p.rect(x, 40, 11, 22, LINE); p.rect(x + 1, 41, 9, 20, R.wood[5]); p.rect(x + 1, 41, 9, 1, R.wood[6]); for (let k = 0; k < 4; k++) { p.rect(x + 3, 44 + k * 4, 5, 1, R.ink[1]); p.rect(x + 4 + (k + i) % 3, 43 + k * 4, 1, 3, R.ink[1]); } }
+      // paper hearts for the evening
+      for (let i = 0; i < 9; i++) { const x = 234 + i * 13, y = 13 + Math.round(Math.sin((i % 4) / 4 * Math.PI) * 4); if (i < 8) p.line(x, y, x + 13, 13 + Math.round(Math.sin(((i + 1) % 4) / 4 * Math.PI) * 4), R.wood[0]); p.map(['.a.a.', 'aaaaa', 'aaaaa', '.aaa.', '..a..'], { a: [R.red[4], R.rose[4], R.cream[4]][i % 3] }, x - 2, y + 1); }
+    },
+    counter: () => counter(122, ['#2a1a1e', '#46302f', '#67463c', '#83594c'], R.wood, (p) => { // glass case of salmon on ice
+      p.rect(4, 16, 84, 25, LINE); p.each(5, 17, 82, 23, (x, y) => (y > 31 ? ((x * 5 + y * 3) % 7 < 3 ? '#fffaf0' : '#c4dbec') : y < 19 ? '#dbe0e2' : '#6f8fa0'));
+      const s = DISH.sashimi().piece; for (let i = 0; i < 4; i++) p.draw(s, 5 + i * 19, 24 + (i % 2)); p.line(10, 38, 22, 18, '#e6f2f4'); p.line(13, 38, 25, 18, '#e6f2f4');
+      spread(p, [[mini(full('takoyaki'), 30), 90, 45]]);
+    }),
+    steam: [[448, 62]], bench: [R.wood, R.rose], tableRamp: ['#3f2530', '#5f3836', '#75463c', '#8a5644', '#9e6850', '#b98068'], side: [['soy', 18], ['gyoza', 26]],
+  },
   // 21 July: yakiniku, copper pipes over the grills.
   yakiniku: {
     lamp: { img: () => pendant(['#1d1424', '#3b2c39', '#574149', '#8b7d92']), at: [[338, 0]], glow: '#ffb45a' },

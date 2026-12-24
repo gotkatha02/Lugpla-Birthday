@@ -22,7 +22,8 @@ const theme = () => memory.theme || 'home';
 
 function setMemory(m) {
   memory = m; room = m.place || house; roomW = room.width || W;
-  if (!m.place) homeMemory = m;
+  // The way home leads to the same day's room when there is one, otherwise to the last room visited.
+  homeMemory = m.place ? memories.find((x) => !x.place && x.date === m.date) || homeMemory : m;
   const spots = m.place ? [{ id: 'exit', label: 'กลับบ้าน', ...room.EXIT, open: goHome }] : [calendarSpot, ...(places.length ? [doorSpot] : [])];
   objects = [...m.objects, ...spots];
   world.enter(room, m.objects);
@@ -140,12 +141,15 @@ function placePrompt() {
 function inspect(o) {
   world.stop(); world.face(o);
   if (o.open) return o.open();
+  if (o.goto) return warpTo(memories.find((m) => m.id === o.goto) || homeMemory);
   const i = o.inspect;
   if (i.scene && !i.text && !i.images?.length) enterScene(i.scene);
   else ui.openPanel(i, () => enterScene(i.scene));
 }
+// One date can hold several memories, such as gifts at home and a dinner out.
+const sameDay = (m) => m.date === memory.date;
 function openCalendar() { ui.openCalendar(memories, memory, warpTo); }
-function openDoor() { ui.openPlaces(places, warpTo); }
+function openDoor() { ui.openPlaces([...places.filter(sameDay), ...places.filter((m) => !sameDay(m))], memory, warpTo); }
 function goHome() { warpTo(homeMemory); }
 function enterScene(s) {
   scene = s; audio.duck(true); $('scene-close').hidden = false; $('hud').hidden = true; layout();

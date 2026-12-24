@@ -72,9 +72,9 @@ function renderCalendar() {
   for (let i = new Date(y, m, 1).getDay(); i > 0; i--) kids.push(make('span', '', ''));
   for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
     const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const hit = memories.find((x) => x.date === iso);
-    const el = make(hit ? 'button' : 'span', hit ? (hit === current ? 'now' : '') : 'day', d);
-    if (hit) { el.onclick = () => choose(hit); el.setAttribute('aria-label', `${d} ${MONTHS[m]} ${hit.title}`); }
+    const hits = memories.filter((x) => x.date === iso), hit = hits.length;
+    const el = make(hit ? 'button' : 'span', hit ? (hits.includes(current) ? 'now' : '') : 'day', d);
+    if (hit) { el.onclick = () => (hit > 1 ? openPlaces(hits, current, onPick, `วันที่ ${d} ${MONTHS[m]}`) : choose(hits[0])); el.setAttribute('aria-label', `${d} ${MONTHS[m]} ${hits.map((x) => x.title).join(', ')}`); }
     kids.push(el);
   }
   grid.replaceChildren(...kids);
@@ -98,12 +98,13 @@ const page = (by) => { ym += by; renderCalendar(); sfx('blip'); };
 $('cal-prev').onclick = () => page(-12);
 $('cal-next').onclick = () => page(12);
 
-/* ---- the front door: every place we have been ---- */
-export function openPlaces(list, pick) {
+/* ---- the front door: every place we have been, or everything on one day ---- */
+export function openPlaces(list, now, pick, heading = 'ไปที่ไหนกันดี') {
+  $('places').setAttribute('aria-label', heading); $('places').querySelector('h2').textContent = heading;
   $('places-list').replaceChildren(...list.map((x) => {
-    const b = Object.assign(document.createElement('button'), { className: 'pbtn' }), t = document.createElement('span');
-    t.append(x.place.name, Object.assign(document.createElement('small'), { textContent: `${x.title} · ${dateParts(x.date).short}` }));
-    b.append(t); b.onclick = () => { hide(true); pick(x); }; return b;
+    const b = Object.assign(document.createElement('button'), { className: `pbtn${x === now ? ' now' : ''}` }), t = document.createElement('span');
+    t.append(x.place?.name || 'ที่บ้าน', Object.assign(document.createElement('small'), { textContent: `${x.title} · ${dateParts(x.date).short}` }));
+    b.append(t); b.onclick = () => { hide(true); if (x !== now) pick(x); else sfx('close'); }; return b;
   }));
   show($('places')); sfx('open');
 }
