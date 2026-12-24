@@ -248,6 +248,16 @@ function longHair(g, dir, y, sway) {
   }
 }
 
+// Worn over the hair; the peak points the way the head does.
+function cap(g, view, y) {
+  const x = FX - 9, C = ['#211d28', '#302b36', '#454049', '#5c5660'];
+  [[6, 7], [4, 11], [3, 13], [2, 14], [2, 14], [2, 14]].forEach(([a, w], i) => { rect(g, C[1], x + a, y + i, w, 1); rect(g, C[2], x + a, y + i, 4, 1); rect(g, C[0], x + a + w - 2, y + i, 2, 1); });
+  rect(g, C[3], x + 6, y + 1, 3, 1);
+  if (view === 'up') { rect(g, R.hairHer[1], x + 6, y + 4, 6, 2); rect(g, C[0], x + 2, y + 6, 14, 1); }
+  else if (view === 'side') { rect(g, C[0], x + 2, y + 6, 12, 1); rect(g, C[2], x + 12, y + 6, 8, 1); rect(g, C[0], x + 13, y + 7, 7, 1); }
+  else { rect(g, C[2], x + 3, y + 6, 12, 1); rect(g, C[0], x + 3, y + 7, 12, 1); }
+}
+
 function paint(g, cv, who, dir, frame, breath, blink, outfit) {
   const L = { ...LOOK[who], ...outfit }, her = who === 'partner', side = dir === 'left' || dir === 'right', view = side ? 'side' : dir;
   const bob = frame === 1 || frame === 3 ? 1 : 0;
@@ -257,6 +267,7 @@ function paint(g, cv, who, dir, frame, breath, blink, outfit) {
   torso(g, L, view, frame, shoulders);
   if (her) longHair(g, view, headY + 17, frame === 1 ? 1 : frame === 3 ? (side ? 1 : -1) : 0);
   sprite(g, HEAD[who][view], L.colors, FX - 9, headY);
+  if (L.cap) cap(g, view, headY);
   if (!her && dir === 'down') rect(g, R.steel[4], FX - 8, headY + 12, 1, 1); // earring
   if (blink && dir !== 'up') {
     // Cover the eyes with skin and leave one lid line. Columns are head columns.
@@ -272,6 +283,11 @@ function paint(g, cv, who, dir, frame, breath, blink, outfit) {
 const OUTFITS = {
   // black football polo with a dark crest
   thai: { top: ['#0e0c16', '#1b1925', '#2b2937', '#454354'], polo: true, badge: '#6d6a7c' },
+  // the seaside clothes: white shirt and trousers, yellow top with a black cap
+  seaMe: { top: ['#8d8b9e', '#cbd0d6', '#e9ebe8', '#fffaf0'], leg: ['#8d8b9e', '#b9bdc8', '#dfe3e4', '#f7f7f0'], badge: '#cbd0d6' },
+  seaHer: { top: ['#a99a63', '#cdbd7e', '#f4ecbd', '#fdf9da'], leg: ['#8d8b9e', '#b9bdc8', '#dfe3e4', '#f7f7f0'], polo: true, badge: '#e6d99e', cap: true },
+  // the evening of the mirror photo: charcoal top, open navy shirt
+  mirrorHer: { top: ['#1f1e27', '#2c2b35', '#4c4b56', '#62616b'], polo: true, badge: '#dbe0e2' },
 };
 
 export function drawCharacter(ctx, who, dir, frame = 0, x = 0, y = 0, t = 0, outfit = null) {
