@@ -38,7 +38,9 @@ export class Pets {
       a.wait -= dt;
       // An awake cat watches whoever comes close.
       if (a.pose === 'sit' && Math.hypot(player.x - a.x, player.y - a.y) < 60 && Math.abs(player.x - a.x) > 6) a.dir = player.x < a.x ? 'left' : 'right';
-      if (a.wait <= 0) this.stroll(a);
+      // Now and then a cat stretches before it gets up.
+      if (a.wait <= 0 && a.pose !== 'stretch' && Math.random() < 0.25) this.hold(a, 1.6, 'stretch');
+      else if (a.wait <= 0) this.stroll(a);
     }
   }
   stroll(a) {

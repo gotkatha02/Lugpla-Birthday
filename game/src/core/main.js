@@ -14,7 +14,8 @@ if (!memories.length) { $('start').textContent = 'โหลดไม่สำเ
 // The village and its cats are extras: if either is broken the house still opens.
 const extra = (load) => load().catch((e) => { console.error('extra failed to load', e); return null; });
 const [villagePart, cats] = await Promise.all([extra(() => import('../village/index.js')), extra(() => import('../cats/index.js'))]);
-const village = villagePart && { objects: [], ...villagePart.default, id: 'village', title: villagePart.default.name, place: villagePart.default, preload: async () => { await villagePart.default.preload?.(); await cats?.preload?.(); } };
+const village = villagePart && { objects: [], ...villagePart.default, id: 'village', title: villagePart.default.place.name };
+if (village) village.preload = async () => { await villagePart.default.preload?.(); await cats?.preload?.(); };
 
 /* ---- state ---- */
 const world = new World(house);
