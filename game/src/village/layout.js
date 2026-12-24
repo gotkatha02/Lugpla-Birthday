@@ -41,7 +41,7 @@ const ROWS = [
   row(66, 296, 2), row(66, 700, 3),
   row(266, 296, 2), row(266, 700, 6),
   row(466, 72, 2), row(466, 796, 5, { 0: { home: true } }),
-  row(666, 72, 6), row(666, 864, 4),
+  row(666, 72, 5), row(666, 864, 4),
   row(866, 180, 5), row(866, 880, 1),
   row(1066, 72, 3), row(1066, 880, 4),
   row(1314, 72, 5),
@@ -60,7 +60,7 @@ export const WOODS = [{ x: 1030, y: 62, w: 394, h: 136 }, { x: 836, y: 1290, w: 
 export const TREES = [
   // main road
   [562, 104, 'mango'], [558, 186, 'plumeria'], [566, 300, 'mango'], [552, 376, 'flame'],
-  [772, 512, 'plumeria'], [758, 728, 'mango'], [846, 700, 'flame'], [854, 778, 'plumeria'],
+  [772, 512, 'plumeria'], [660, 740, 'mango'], [846, 700, 'flame'], [854, 778, 'plumeria'],
   [726, 904, 'flame'], [732, 968, 'plumeria'],
   [868, 1180, 'plumeria'],
   // first park
@@ -77,20 +77,21 @@ export const SALA = { x: 1132, y: 958, w: 76, h: 60 };       // pavilion; x is t
 export const SWINGS = { x: 1296, y: 936, w: 52, h: 34 };
 export const SLIDE = { x: 566, y: 582, w: 46, h: 36 };
 // Large round concrete planters by the walls. y is the foot.
-export const PLANTERS = [[420, 1010], [446, 1010], [1146, 408], [1172, 408], [212, 610], [1040, 810], [688, 1168]].map(([x, y]) => ({ x, y }));
+export const PLANTERS = [[420, 1010], [446, 1010], [1146, 408], [1172, 408], [212, 610], [1040, 810]].map(([x, y]) => ({ x, y }));
 // Parked against the garden walls on the south side of a lane.
 export const CARS = [
   { x: 446, y: 262, c: 'steel' }, { x: 1010, y: 262, c: 'red' }, { x: 380, y: 862, c: 'cream' }, { x: 1010, y: 662, c: 'teal' },
   { x: 176, y: 662, c: 'gold' }, { x: 1180, y: 1062, c: 'steel' },
 ];
 export const OUR_CAR = { x: 924, y: 662, c: 'blue' };          // takes us to the other places
-export const BIKES = [[660, 1192], [236, 812]].map(([x, y]) => ({ x, y }));
-export const POLES = LANES.flatMap((y, i) => (i === 5 ? [90, 300, 510] : i === 0 ? [310, 520, 760, 970, 1180] : [90, 300, 510, 890, 1100, 1310])
-  .map((x) => ({ x: x - 4, y: y - EDGE + 9, lane: i }))).filter((p) => !(p.lane === 2 && p.x < 520 && p.x > 296));
-export const LAMPS = [[596, 60], [700, 420], [604, 420], [852, 664], [704, 1216], [844, 1216], [704, 1304], [844, 1304], [530, 590], [1240, 990]].map(([x, y]) => ({ x, y }));
+export const BIKES = [[690, 1197], [236, 812]].map(([x, y]) => ({ x, y }));
+// Poles stand where two plots meet, so they never block a gate.
+export const POLES = [[402, 806, 1022, 1200], [90, 402, 806, 1022, 1238], [178, 902, 1118, 1334], [178, 394, 612, 970, 1186], [178, 394, 612, 988, 1366], [178, 394, 612]]
+  .flatMap((xs, lane) => xs.map((x) => ({ x, y: LANES[lane] - EDGE + 9, lane })));
+export const LAMPS = [[596, 60], [700, 420], [604, 420], [704, 1216], [844, 1216], [704, 1304], [844, 1304], [530, 590], [1240, 990]].map(([x, y]) => ({ x, y }));
 export const CART = { x: 700, y: 648 };                        // ice cream cart by the first park
-export const BOARDS = [[566, 246], [764, 610], [706, 1090]].map(([x, y]) => ({ x, y })); // village map boards
-export const SHELTER = { x: 720, y: 112 - 14 };
+export const BOARDS = [[572, 207], [764, 610], [724, 1104]].map(([x, y]) => ({ x, y })); // village map boards
+export const TABLES = [[612, 1190], [648, 1168]].map(([x, y]) => ({ x, y })); // café terrace
 
 /* ---- where feet may go ---- */
 export const FLOOR = { x: 16, y: 64, w: 1408, h: 1446 };
@@ -106,10 +107,10 @@ export const COLLIDERS = [
   { x: LILY.x + 8, y: LILY.y, w: LILY.w - 16, h: LILY.h }, { x: LILY.x, y: LILY.y + 10, w: LILY.w, h: LILY.h - 20 },
   ...TREES.map((o) => foot(o, 12, 7)), ...BENCHES.map((o) => foot(o, 34, 7)), ...PLANTERS.map((o) => foot(o, 24, 9)),
   ...[...CARS, OUR_CAR].map((o) => foot(o, 60, 12)), ...BIKES.map((o) => foot(o, 28, 6)), ...POLES.map((o) => foot(o, 6, 5)), ...LAMPS.map((o) => foot(o, 6, 5)),
-  foot(SALA, 72, 26), foot(SWINGS, 50, 8), foot(SLIDE, 46, 9), foot(CART, 34, 8), ...BOARDS.map((o) => foot(o, 32, 6)),
+  ...TABLES.map((o) => foot(o, 32, 8)), foot(SALA, 72, 26), foot(SWINGS, 50, 8), foot(SLIDE, 46, 9), foot(CART, 34, 8), ...BOARDS.map((o) => foot(o, 32, 6)),
 ];
 
-export const SPAWN = { x: GATE.x + GATE.w / 2 - 8, y: HOME.y + HOME.h + 18, dir: 'down', partner: { x: GATE.x + GATE.w / 2 + 14, y: HOME.y + HOME.h + 18, dir: 'down' } };
+export const SPAWN = { x: GATE.x + GATE.w / 2 - 8, y: HOME.y + HOME.h + 28, dir: 'down', partner: { x: GATE.x + GATE.w / 2 + 14, y: HOME.y + HOME.h + 28, dir: 'down' } };
 export const EXIT = { ...GATE, label: 'เข้าบ้านเรา' };
 
 /** Good spots for cats, with how far each may roam. */
@@ -123,6 +124,6 @@ export const CATS = [
   { x: 460, y: 584, r: 40 },    // first park
   { x: 1160, y: 978, r: 50 },   // second park
   { x: 300, y: 1212, r: 60 },   // canal walk
-  { x: 640, y: 1172, r: 30 },   // café terrace
+  { x: 684, y: 1172, r: 30 },   // café terrace
   { x: 420, y: 1480, r: 60 },   // across the bridge
 ];
