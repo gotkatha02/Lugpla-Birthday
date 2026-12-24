@@ -28,6 +28,8 @@ const SONGS = {
   // "Jingle Bells", public domain
   christmas: { bpm: 108, lead: parse('E5:2 E5:2 E5:4 E5:2 E5:2 E5:4 E5:2 G5:2 C5:3 D5 E5:8 F5:2 F5:2 F5:3 F5 F5:2 E5:2 E5:2 E5 E5 E5:2 D5:2 D5:2 E5:2 D5:4 G5:4 G5:3 F5 E5:2 D5:2 C5:2 D5:2 E5:2 C5:2 D5 E5 F5 D5 E5:3 D5 C5:2 B4:2 C5:4 -:4'),
     bass: arp(['C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'F2,C3,A3', 'F2,C3,A3', 'C3,G3,E4', 'C3,G3,E4', 'D3,A3,F4', 'D3,A3,F4', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4']) },
+  // "We Wish You a Merry Christmas", traditional, for the music box in the Christmas memory
+  musicbox: { bpm: 150, soft: true, bass: [], lead: parse('D5:2 G5:2 G5 A5 G5 F#5 E5:2 E5:2 E5:2 A5:2 A5 B5 A5 G5 F#5:2 D5:2 D5:2 B5:2 B5 C6 B5 A5 G5:2 E5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 D5:2 G5:2 G5:2 G5:2 F#5:4 F#5:2 G5:2 F#5:2 E5:2 D5:4 A5:2 B5:2 A5:2 G5:2 D6:2 D5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 -:4') },
 };
 
 function tone(type, f, at, dur, vol, bus = master, to = f) {
@@ -47,7 +49,8 @@ function schedule() {
   if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
   while (nextAt < ac.currentTime + 0.3) {
     const l = song.lead[step % song.lead.length], b = song.bass[step % song.lead.length];
-    if (l) { tone('square', l.f, nextAt, l.d * len * 0.95, 0.05, musicBus); tone('triangle', l.f * 2, nextAt, l.d * len * 0.7, 0.035, musicBus); }
+    if (l && song.soft) { tone('sine', l.f * 2, nextAt, 1.3, 0.13, musicBus); tone('sine', l.f * 6, nextAt, 0.35, 0.025, musicBus); }
+    else if (l) { tone('square', l.f, nextAt, l.d * len * 0.95, 0.05, musicBus); tone('triangle', l.f * 2, nextAt, l.d * len * 0.7, 0.035, musicBus); }
     if (b) tone('triangle', b.f, nextAt, b.d * len * 1.4, 0.13, musicBus);
     step++; nextAt += len;
   }
@@ -78,6 +81,7 @@ const FX = {
   pop: () => tone('sine', 300, ac.currentTime, 0.12, 0.2, master, 900),
   sparkle: () => run(['E6', 'G6', 'B6', 'E7'], 0.06, 'triangle', 0.09),
   warp: () => { tone('sawtooth', 110, ac.currentTime, 0.9, 0.05, master, 1200); run(['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], 0.11, 'triangle', 0.09); },
+  bells: () => run(['G6', 'C7', 'G6', 'C7', 'E7', 'C7'], 0.13, 'sine', 0.11),
   win: () => run(['G5', 'C6', 'E6', 'G6', 'E6', 'G6'], 0.09, 'square', 0.06),
 };
 export function sfx(name) { if (ac && ac.state === 'running' && !muted) FX[name]?.(); }
