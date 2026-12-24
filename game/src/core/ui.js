@@ -66,7 +66,7 @@ export function openCalendar(list, now, pick) {
 function choose(m) { hide(true); if (m !== current) onPick(m); else sfx('close'); }
 function renderCalendar() {
   const y = Math.floor(ym / 12), m = ym % 12, grid = $('cal-grid');
-  $('cal-month').textContent = `${MONTHS[m]} ${y + 543}`;
+  $('cal-year').textContent = y + 543; $('cal-month').textContent = MONTHS[m];
   const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
   const kids = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((d) => make('span', 'dow', d));
   for (let i = new Date(y, m, 1).getDay(); i > 0; i--) kids.push(make('span', '', ''));
@@ -78,16 +78,25 @@ function renderCalendar() {
     kids.push(el);
   }
   grid.replaceChildren(...kids);
-  // Every memory stays one tap away, whichever month is showing.
-  $('cal-list').replaceChildren(...memories.map((x) => {
+  // Months that hold something are coloured, so a full year can be scanned at a glance.
+  $('cal-months').replaceChildren(...SHORT.map((name, i) => {
+    const n = memories.filter((x) => x.date.startsWith(`${y}-${String(i + 1).padStart(2, '0')}`)).length;
+    const b = make('button', `${n ? 'has' : ''}${i === m ? ' on' : ''}`, name);
+    b.setAttribute('aria-label', `${MONTHS[i]} ${n ? `${n} ความทรงจำ` : ''}`); b.setAttribute('aria-pressed', i === m);
+    b.onclick = () => { ym = y * 12 + i; renderCalendar(); sfx('blip'); $('cal-months').children[i].focus({ preventScroll: true }); };
+    return b;
+  }));
+  const here = memories.filter((x) => x.date.startsWith(`${y}-${String(m + 1).padStart(2, '0')}`));
+  $('cal-list').replaceChildren(...here.map((x) => {
     const b = make('button', `pbtn${x === current ? ' now' : ''}`, ''), t = make('span', '', x.title);
     t.append(make('small', '', dateParts(x.date).short + (x === current ? ' · อยู่ที่นี่' : '')));
     b.append(t); b.onclick = () => choose(x); return b;
   }));
+  if (!here.length) $('cal-list').append(make('p', '', 'เดือนนี้ยังไม่มีความทรงจำ'));
 }
 const page = (by) => { ym += by; renderCalendar(); sfx('blip'); };
-$('cal-prev').onclick = () => page(-1);
-$('cal-next').onclick = () => page(1);
+$('cal-prev').onclick = () => page(-12);
+$('cal-next').onclick = () => page(12);
 
 /** Keys while a modal is up. */
 export function modalKey(e) {

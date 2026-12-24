@@ -77,12 +77,19 @@ figcaption{min-height:1.7em}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cal{width:min(100%,420px);overflow:auto;touch-action:pan-y}
 #cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
-#cal-grid span,#cal-grid button{min-height:40px;display:grid;place-items:center;border:0;background:none;padding:0;color:inherit}
+#cal-grid span,#cal-grid button{min-height:36px;display:grid;place-items:center;border:0;background:none;padding:0;color:inherit}
 #cal-grid .dow{min-height:26px;font-size:.8rem;font-weight:700;color:var(--accent2)}
 #cal-grid .day{background:#f9e6c6}
 #cal-grid button{background:var(--accent);color:#fff;box-shadow:inset 0 -4px var(--accent2);animation:beat 1.2s steps(4) infinite alternate}
 #cal-grid button.now{background:var(--accent2);animation:none}
 @keyframes beat{to{background:#ff93a0}}
+#cal-months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#cal-months button{min-height:44px;border:0;background:#f9e6c6;padding:0;font-size:.85rem;font-weight:500;color:#7d6070}
+#cal-months .has{background:var(--accent);color:#fff;font-weight:700;box-shadow:inset 0 -4px var(--accent2)}
+#cal-months .on{outline:3px solid var(--edge);outline-offset:-3px}
+#cal-month{text-align:center;line-height:1.4}
+#cal-year{font-size:1.2rem}
+#cal-list p{text-align:center;padding:12px}
 #cal-list{display:grid;gap:8px;padding:6px 3px 3px}
 #cal-list .pbtn{justify-content:flex-start;margin:3px;text-align:left}
 #cal-list .now{background:var(--paper2)}
@@ -94,7 +101,7 @@ figcaption{min-height:1.7em}
 .leaf strong{font-size:4rem;line-height:1.25}
 .leaf span{line-height:1.2}
 #toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);padding:8px 18px;font-weight:700;text-align:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge)}
-@media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,660px);display:grid;grid-template-columns:1.5fr 1fr;align-content:start}.cal header{grid-column:1/-1}.cal .nav{grid-column:1}#cal-grid{grid-column:1}#cal-list{grid-column:2;grid-row:2/4;align-content:start}#title h1{font-size:2.2rem}#cal-grid span,#cal-grid button{min-height:28px}#hud .pbtn{min-height:44px}}
+@media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,700px);display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto auto auto 1fr;gap:4px 14px;align-content:start}.cal header{grid-column:1/-1}.cal .nav{grid-column:1;grid-row:2}#cal-months{grid-column:1;grid-row:3;grid-template-columns:repeat(4,1fr)}#cal-months button{min-height:36px}#cal-list{grid-column:1;grid-row:4;align-content:start}#cal-month{grid-column:2;grid-row:2;align-self:center}#cal-grid{grid-column:2;grid-row:3/5;align-content:start}#title h1{font-size:2.2rem}#cal-grid span,#cal-grid button{min-height:32px}#hud .pbtn{min-height:44px}}
 @media (max-height:480px) and (orientation:landscape){
   /* The room fills the height, so controls move into the side margins. */
   #btn-cal{flex-direction:column;gap:0;padding:4px 6px}#btn-cal span{font-size:10px;line-height:1.3;width:46px;white-space:normal;text-align:center}
