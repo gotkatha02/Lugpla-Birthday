@@ -1,6 +1,11 @@
 // Chiptune music and sound effects, synthesised so nothing has to be downloaded.
 let ac, master, musicBus, theme = null, step = 0, nextAt = 0, ducked = false;
-export let muted = localStorage.getItem('house-muted') === '1';
+// Storage can be blocked (private mode, embedded previews); the game must still start.
+const store = {
+  get: () => { try { return localStorage.getItem('house-muted'); } catch { return null; } },
+  set: (v) => { try { localStorage.setItem('house-muted', v); } catch { /* not remembered */ } },
+};
+export let muted = store.get() === '1';
 
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const freq = (n) => {
@@ -70,7 +75,7 @@ export function unlockAudio() {
 export const setPaused = (p) => { if (ac) p ? ac.suspend() : ac.resume(); };
 export function setMusic(name) { const n = SONGS[name] ? name : 'home'; if (n !== theme) { theme = n; step = 0; } }
 export function duck(on) { ducked = on; if (ac) musicBus.gain.linearRampToValueAtTime(on ? 0.35 : 0.8, ac.currentTime + 0.3); }
-export function toggleMute() { muted = !muted; localStorage.setItem('house-muted', muted ? '1' : '0'); if (ac) master.gain.value = muted ? 0 : 0.9; return muted; }
+export function toggleMute() { muted = !muted; store.set(muted ? '1' : '0'); if (ac) master.gain.value = muted ? 0 : 0.9; return muted; }
 
 const run = (notes, gap, type, vol) => notes.forEach((n, i) => tone(type, freq(n), ac.currentTime + i * gap, gap * 2.2, vol));
 const FX = {
