@@ -4,7 +4,6 @@ import { movieMemory, drawSnacks, drawPet, ON_TABLE, ON_RUG } from './movies/roo
 export default movieMemory({
   id: 'movie-inherit', date: '2026-11-20', title: 'ดู INHERIT ด้วยกัน',
   film: 'inherit', music: 'horror', light: '#f0a060', scary: true, photo: 'inherit',
-  sign: ['NOW SHOWING', 'INHERIT'],
   ticket: { movie: 'INHERIT', date: '20/11/2026', time: '17:45', hall: '2', seats: ['AA2', 'AA1'] },
   details: 'วันศุกร์ที่ 20 พฤศจิกายน 2569 รอบ 17:45 น.\nโรง 2 ที่นั่ง AA1 กับ AA2',
   signText: 'วันนี้ฉาย INHERIT คุณยายวรนาฏ รอบ 17:45 น.',

@@ -1,58 +1,15 @@
-// Movie night at home. movieMemory() builds one date: the tickets, the big screen,
-// the marquee and the popcorn cart are shared, `extras` belong to that film.
-import { C, R, P, box, line, ellipse, poly, glow, bake, rng, art, heart } from '../christmas/px.js';
-import { PAL, RAMP } from '../../art/palette.js';
-import { FILMS, FW, FH, HEROES, hero, centipede } from './films.js';
+// A trip to the cinema. movieMemory() builds one date: the cinema, tickets, poster
+// and seats are shared, `extras` belong to that film.
+import { C, R, P, box, line, ellipse, poly, glow, rng, art } from '../christmas/px.js';
+import { PAL } from '../../art/palette.js';
+import { HEROES, hero, centipede } from './films.js';
 import { cinemaScene, corn } from './scene.js';
-import { centre } from './font.js';
+import { SCREEN, SEATS, cinemaFor } from './place.js';
 
-const once = (w, h, fn) => { let c; return () => (c ||= bake(w, h, fn)); };
 const shadow = (ctx, x, y, rx, ry) => ellipse(ctx, x, y, rx, ry, PAL.shadow);
 const photo = (name) => new URL(`./photos/${name}.jpg`, import.meta.url).href;
 
-/* ---- popcorn cart: 38x64 ---- */
-const cart = once(44, 66, (ctx) => {
-  const K = RAMP.red;
-  for (const x of [9, 33]) { ellipse(ctx, x, 59, 6, 6, C.ink); ellipse(ctx, x, 59, 4, 4, C.y0); ellipse(ctx, x, 59, 2, 2, C.w1); }
-  box(ctx, 4, 38, 34, 19, K[3], K[4], K[1]); R(ctx, 7, 42, 28, 11, K[2]); art(ctx, heart, 18, 44, C.y2);
-  box(ctx, 2, 35, 38, 4, C.y1, C.y3, C.y0);
-  R(ctx, 5, 15, 32, 21, C.ink); R(ctx, 6, 16, 30, 19, '#5a3a3a'); R(ctx, 7, 16, 28, 19, '#8a5a40');
-  for (const x of [5, 35]) R(ctx, x, 14, 2, 22, C.y1);
-  for (let i = 0; i < 9; i++) R(ctx, 3 + i * 4, 5, 4, 10, i % 2 ? C.i3 : K[3]);
-  for (let i = 0; i < 9; i++) { ellipse(ctx, 5 + i * 4, 15, 1.6, 2, i % 2 ? C.i3 : K[3]); } R(ctx, 2, 4, 38, 2, C.ink); poly(ctx, [[8, 4], [21, -2], [34, 4]], C.ink); poly(ctx, [[11, 4], [21, 0], [31, 4]], C.y1);
-  R(ctx, 2, 5, 1, 10, C.ink); R(ctx, 39, 5, 1, 10, C.ink);
-});
-function drawCart(ctx, x, y, t) {
-  shadow(ctx, x + 21, y + 63, 21, 3); ctx.drawImage(cart(), x, y);
-  R(ctx, x + 16, y + 18, 11, 5, C.ink); R(ctx, x + 17, y + 18, 9, 4, C.m4); R(ctx, x + 17, y + 18, 9, 1, C.i3);
-  const r = rng(4); for (let i = 0; i < 26; i++) corn(ctx, x + 7 + r() * 23, y + 27 + r() * 5, i);
-  for (let i = 0; i < 5; i++) { const k = (t * 0.9 + i * 0.2) % 1; corn(ctx, x + 19 + Math.sin(i * 2.4) * 11 * k, y + 20 - Math.sin(k * 3.1) * 3 + k * k * 9, i); }
-  glow(ctx, x + 21, y + 24, 18, '#ffb45a', 0.09, 3);
-}
-
-/* ---- pull-down screen: 114x54 ---- */
-let small, lastFrame = '';
-function drawScreen(ctx, x, y, t, film) {
-  small ||= bake(FW, FH, () => {});
-  const f = film + Math.floor(t * 10); // ten pictures a second is plenty at this size
-  if (f !== lastFrame) { lastFrame = f; FILMS[film](small.getContext('2d'), Math.floor(t * 10) / 10, null); }
-  R(ctx, x - 2, y, 118, 5, C.ink); R(ctx, x - 1, y + 1, 116, 3, C.m4); R(ctx, x - 1, y + 1, 116, 1, C.i3);
-  R(ctx, x, y + 4, 114, 50, C.ink); R(ctx, x + 1, y + 5, 112, 48, '#0d0914');
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(small, x + 3, y + 5, 108, 47); ctx.restore();
-  R(ctx, x - 1, y + 52, 116, 3, C.ink); R(ctx, x, y + 52, 114, 1, C.m5);
-}
-
-/* ---- marquee over the bed: 112x34 ---- */
-function drawMarquee(ctx, x, y, t, m) {
-  box(ctx, x, y, 112, 34, RAMP.red[2], RAMP.red[4], RAMP.red[1]); R(ctx, x + 5, y + 5, 102, 24, C.ink); R(ctx, x + 6, y + 6, 100, 22, '#fff2c4'); R(ctx, x + 6, y + 16, 100, 1, '#d9b98a');
-  centre(ctx, m.sign[0], x + 56, y + 8, '#ad2f3f'); centre(ctx, m.sign[1], x + 56, y + 19, C.ink);
-  for (let i = 0; i < 40; i++) {
-    const p = i < 16 ? [x + 3 + i * 7, y + 2] : i < 20 ? [x + 108, y + 4 + (i - 16) * 8] : i < 36 ? [x + 108 - (i - 20) * 7, y + 30] : [x + 2, y + 28 - (i - 36) * 8];
-    const on = (i + Math.floor(t * 4)) % 3; R(ctx, p[0], p[1], 2, 2, on ? C.y1 : '#fffaf0'); if (!on) glow(ctx, p[0] + 1, p[1] + 1, 4, '#ffb45a', 0.14, 2);
-  }
-}
-
-/* ---- tickets on the coffee table: 34x20 ---- */
+/* ---- tickets on the stand by the doors: 34x20 ---- */
 function drawTickets(ctx, x, y, t) {
   const b = Math.round(Math.sin(t * 2) * 0.6); shadow(ctx, x + 17, y + 19, 15, 1);
   for (const [dx, dy] of [[1, 3], [16, 1]]) {
@@ -112,34 +69,30 @@ export function drawHeroes(ctx, x, y, t) {
 
 /* ---- one date ---- */
 export function movieMemory(m) {
-  const scene = cinemaScene(m), sceneLabel = 'เข้าโรงดูหนัง';
+  const scene = cinemaScene(m);
   return {
-    id: m.id, date: m.date, title: m.title, theme: 'cinema',
-    drawBack() {},
-    drawFront(ctx, t) { // light from the screen on the floorboards
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07 + 0.015 * Math.sin(t * 5) * Math.sin(t * 1.7);
-      poly(ctx, [[306, 97], [373, 97], [352, 150], [256, 150]], m.light); poly(ctx, [[306, 97], [373, 97], [340, 172], [222, 172]], m.light); ctx.restore();
-    },
+    id: m.id, date: m.date, title: m.title, theme: 'cinema', place: cinemaFor(m),
     objects: [
       {
-        id: `${m.id}-tickets`, label: 'ตั๋วหนังคู่', x: 241, y: 126, w: 34, h: 20, sortY: 161, solid: false,
-        draw(ctx, t) { drawTickets(ctx, this.x, this.y, t); },
-        inspect: { title: m.title, text: m.details, images: [{ src: photo(m.photo), caption: '' }], scene, sceneLabel },
-      },
-      {
-        id: `${m.id}-screen`, label: 'จอหนัง', x: 310, y: 7, w: 114, h: 54, sortY: 0, solid: false,
-        draw(ctx, t) { drawScreen(ctx, this.x, this.y, t, m.film); },
+        id: `${m.id}-seats`, label: 'ที่นั่งคู่ของเรา', ...SEATS, sortY: 0, solid: false, draw() {},
         inspect: { scene },
       },
       {
-        id: `${m.id}-popcorn`, label: 'รถป๊อปคอร์น', x: 317, y: 70, w: 44, h: 66, solid: true, collider: { x: 319, y: 122, w: 40, h: 12 }, sortY: 133,
-        draw(ctx, t) { drawCart(ctx, this.x, this.y, t); },
-        inspect: { title: 'รถป๊อปคอร์น', text: 'ป๊อปคอร์นคั่วใหม่ๆ หยิบไปกินหน้าจอกันได้เลย' },
+        id: `${m.id}-screen`, label: 'จอหนัง', ...SCREEN, sortY: 0, solid: false, draw() {},
+        inspect: { title: 'จอหนัง', text: 'หนังกำลังจะเริ่มแล้ว ไปนั่งที่นั่งคู่แถวหลังสุดกัน', scene, sceneLabel: 'นั่งดูด้วยกัน' },
       },
       {
-        id: `${m.id}-sign`, label: 'ป้ายไฟหน้าโรง', x: 14, y: 21, w: 112, h: 34, sortY: 0, solid: false,
-        draw(ctx, t) { drawMarquee(ctx, this.x, this.y, t, m); },
-        inspect: { title: 'ป้ายไฟหน้าโรง', text: m.signText },
+        id: `${m.id}-tickets`, label: 'ตั๋วหนังคู่', x: 305, y: 91, w: 34, h: 20, sortY: 136, solid: false,
+        draw(ctx, t) { drawTickets(ctx, this.x, this.y, t); },
+        inspect: { title: m.title, text: m.details, images: [{ src: photo(m.photo), caption: '' }], scene, sceneLabel: 'เข้าโรงดูหนัง' },
+      },
+      {
+        id: `${m.id}-counter`, label: 'เคาน์เตอร์ป๊อปคอร์น', x: 14, y: 50, w: 140, h: 70, sortY: 0, solid: false, draw() {},
+        inspect: { title: 'เคาน์เตอร์ป๊อปคอร์น', text: 'พนักงานวันนี้คือเจ้าแมวที่บ้าน ป๊อปคอร์นคั่วใหม่ๆ หยิบไปกินในโรงได้เลย' },
+      },
+      {
+        id: `${m.id}-poster`, label: 'โปสเตอร์หนัง', x: 304, y: 31, w: 40, h: 54, sortY: 0, solid: false, draw() {},
+        inspect: { title: 'โปสเตอร์หนัง', text: m.signText },
       },
       ...m.extras.map((o) => ({ ...o, id: `${m.id}-${o.id}` })),
     ],
