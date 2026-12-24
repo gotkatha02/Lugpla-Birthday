@@ -1,11 +1,10 @@
 // 19 September: soy-marinated salmon at home-style table. The year is not on the photo; 2026 is a guess.
 import { mealMemory } from './meals/memory.js';
-import { RAMP } from '../art/palette.js';
 import { BOWL } from './meals/food.js';
 
 export default mealMemory({
-  date: '2026-09-19', title: 'แซลมอนดองซีอิ๊ว', theme: 'day', time: [16, 7], photos: ['0919-1', '0919-2'],
-  room: { table: { main: 'salmonBox', left: ['cukes', 'seaweed'], right: ['roe', 'salad'] }, menu: ['salmonBox', 'roe', 'cukes', 'seaweed'], noren: [['#7a4530', '#cf6638', '#ea8650', '#f6a874'], 'fish'], floor: 'crackers' },
+  date: '2026-09-19', title: 'แซลมอนดองซีอิ๊ว', theme: 'day', place: ['terrace', 'โต๊ะหลังบ้าน'], time: [16, 7], photos: ['0919-1', '0919-2'],
+  room: { table: { main: 'salmonBox', left: ['cukes', 'seaweed'], right: ['roe', 'salad'] }, menu: ['salmonBox', 'roe', 'cukes', 'seaweed'], floor: 'crackers' },
   text: {
     table: 'แซลมอนดองกล่องใหญ่ กระเทียมกับพริกเต็มกล่อง แตะเพื่อคีบโปะข้าว',
     menu: 'แซลมอนดองซีอิ๊ว ไข่กุ้ง สาหร่าย แตงกวากับผักสด น้ำจิ้มสองสี และข้าวสวย',

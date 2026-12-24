@@ -1,10 +1,9 @@
 // 7 February: two Japanese set meals. The year is not on the photo; 2026 is a guess.
 import { mealMemory } from './meals/memory.js';
-import { RAMP } from '../art/palette.js';
 
 export default mealMemory({
-  date: '2026-02-07', title: 'มื้อเซ็ตญี่ปุ่นของเรา', theme: 'day', time: [14, 44], photos: ['0207-1', '0207-2'],
-  room: { table: { main: 'tempura', left: ['salad', 'miso'], right: ['kimchi', 'chicken'] }, menu: ['tempura', 'chicken', 'salad', 'miso'], noren: [RAMP.blue, 'bowl'], floor: 'lantern' },
+  date: '2026-02-07', title: 'มื้อเซ็ตญี่ปุ่นของเรา', theme: 'day', place: ['teishoku', 'ร้านอาหารญี่ปุ่น'], time: [14, 44], photos: ['0207-1', '0207-2'],
+  room: { table: { main: 'tempura', left: ['salad', 'miso'], right: ['kimchi', 'chicken'] }, menu: ['tempura', 'chicken', 'salad', 'miso'], floor: 'lantern' },
   text: {
     table: 'คนละถาด แต่ชิมของกันได้ ลองคีบแบ่งกันดู',
     menu: 'เทมปุระกุ้ง ไก่ย่างหนังกรอบ ข้าวสวย ข้าวผัดกระเทียม ซุปมิโสะ สลัด และเครื่องเคียง',

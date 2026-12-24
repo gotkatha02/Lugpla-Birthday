@@ -1,10 +1,9 @@
 // 27 July: shabu-shabu at Mo-Mo-Paradise. The year is not on the photo; 2026 is a guess.
 import { mealMemory } from './meals/memory.js';
-import { RAMP } from '../art/palette.js';
 
 export default mealMemory({
-  date: '2026-07-27', title: 'ชาบูหม้อสองน้ำซุป', theme: 'evening', time: [19, 0], photos: ['0727-1'],
-  room: { table: { vessel: 'shabu', left: ['shabuVeg', 'porkGold'], right: ['eggs', 'beefBlack'] }, menu: ['porkGold', 'beefBlack', 'shabuVeg', 'eggs'], noren: [RAMP.teal, 'pot'], floor: 'veggies' },
+  date: '2026-07-27', title: 'ชาบูหม้อสองน้ำซุป', theme: 'evening', place: ['shabu', 'ร้านชาบู'], time: [19, 0], photos: ['0727-1'],
+  room: { table: { vessel: 'shabu', left: ['shabuVeg', 'porkGold'], right: ['eggs', 'beefBlack'] }, menu: ['porkGold', 'beefBlack', 'shabuVeg', 'eggs'], floor: 'veggies' },
   text: {
     table: 'ร้าน Mo-Mo-Paradise น้ำซุปเดือดแล้ว แตะของบนโต๊ะเพื่อจุ่มลงหม้อ',
     menu: 'หมูสไลซ์ เนื้อสไลซ์ ผักรวม ไข่ไก่ ซุปดำกับซุปใสในหม้อเดียวกัน',
