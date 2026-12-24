@@ -1,4 +1,4 @@
-import { loadMemories } from '../memories/index.js';
+import { loadMemories, prepare } from '../memories/index.js';
 import { World, frameOf } from './world.js';
 import { icon } from './icons.js';
 import * as audio from './audio.js';
@@ -64,7 +64,9 @@ addEventListener('resize', layout); touch.addEventListener('change', layout);
 
 // ?d=<id> opens a given memory, otherwise the newest one at home.
 homeMemory = memories.findLast((m) => !m.place) || memories.at(-1);
-setMemory(memories.find((m) => m.id === new URLSearchParams(location.search).get('d')) || homeMemory);
+const first = memories.find((m) => m.id === new URLSearchParams(location.search).get('d')) || homeMemory;
+await prepare(first).catch((e) => console.error('memory failed to prepare', e));
+setMemory(first);
 
 /* ---- drawing ---- */
 const failed = new Set();
@@ -162,10 +164,16 @@ function leaveScene() {
   ui.caption(''); $('scene-close').hidden = true; $('hud').hidden = false; audio.duck(false); sfx('close'); layout();
 }
 function warpTo(m) {
-  world.stop(); focus = null; warp = { to: m, t: 0, amount: 0, swapped: false }; sfx('warp');
+  world.stop(); focus = null; warp = { to: m, t: 0, amount: 0, swapped: false, ready: false }; sfx('warp');
+  const w = warp;
+  // Start painting once the screen has begun to dissolve, and stay put if it goes wrong.
+  setTimeout(() => prepare(m).then(() => { w.ready = true; }, (e) => {
+    console.error('memory failed to prepare', e); warp = null; ui.toast('เปิดวันนี้ไม่ได้ ลองอีกครั้งนะ');
+  }), 450);
 }
 function updateWarp(dt) {
   const w = warp; w.t += dt;
+  if (!w.ready) w.t = Math.min(w.t, 0.69);
   w.amount = w.t < 0.7 ? w.t / 0.7 : w.t < 2.1 ? 1 : Math.max(0, 1 - (w.t - 2.1) / 0.7);
   if (w.t >= 0.7 && !w.swapped) { w.swapped = true; setMemory(w.to); ui.warpCard(w.to); }
   if (w.t >= 2.1) ui.warpCard(null);
