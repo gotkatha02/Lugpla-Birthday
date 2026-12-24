@@ -7,6 +7,7 @@ import * as S from './birthday/sprites.js';
 import { twinkle } from './birthday/fx.js';
 import { birthdayScene, progress } from './birthday/scene.js';
 import { TEXT } from './birthday/text.js';
+import { presents, paintPresents } from './birthday/presents.js';
 
 const photo = n => ({ src: new URL(`./birthday/photos/p${n}.jpg`, import.meta.url).href, caption: '' });
 const photos = list => list.map(photo);
@@ -193,7 +194,7 @@ export default {
   date: '2026-09-03',
   title: 'วันเกิดน้องลูกปลา',
   theme: 'birthday',
-  async preload() { await S.loadThumbs(); if (!A) paint(); },
+  async preload() { await S.loadThumbs(); if (!A) { paint(); paintPresents(); } },
   drawBack(ctx) {
     if (!A) return;
     blit(ctx, A.garland, 0, 0);
@@ -208,5 +209,5 @@ export default {
       blit(ctx, im, bx, by);
     });
   },
-  objects,
+  objects: [...objects, ...presents],
 };

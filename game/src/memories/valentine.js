@@ -3,12 +3,12 @@ import { RAMP as R, PAL } from '../art/palette.js';
 import { SLOTS } from '../art/layout.js';
 import { sprite, blit, shadow, tone, rng } from './birthday/px.js';
 import { twinkle } from './birthday/fx.js';
+import { picture } from './gifts/pictures.js';
 import { shirt, hanger, smallBouquet, heartBalloon, inHeart } from './gifts/art.js';
 import { sideTable, dinnerInvite, garland } from './valentine/room.js';
 import { bouquetScene } from './valentine/bouquet.js';
 import { perfumeScene } from './valentine/perfume.js';
 
-const photo = (n) => [{ src: new URL(`./valentine/photos/${n}.jpg`, import.meta.url).href, caption: '' }];
 const { diningTable, coffeeTable, corner, frontLeft, frontCentre, wallMain, wallBed } = SLOTS;
 
 let A = null;
@@ -58,7 +58,7 @@ export default {
     {
       id: 'val-bouquet', label: 'ช่อดอกไม้', x: coffeeTable.cx - 22, y: coffeeTable.baseY - 46, w: 44, h: 47, solid: false, sortY: coffeeTable.sortY,
       draw(ctx, t) { shadow(ctx, this.x + 22, this.y + 47, 13, 1, PAL.shadow); blit(ctx, A.bouquet, this.x, this.y); twinkle(ctx, this.x + 8 + (Math.floor(t / 2) * 11) % 28, this.y + 6 + (Math.floor(t / 2) * 5) % 14, Math.sin((t / 2 % 1) * Math.PI)); },
-      inspect: { title: 'ช่อดอกไม้วันวาเลนไทน์', images: photo('flowers'), text: 'กุหลาบแดง คาร์เนชั่นชมพู และดอกสแตติสสีม่วงกับขาว ห่อกระดาษขาวขลิบทอง', scene: bouquetScene, sceneLabel: 'ดูช่อดอกไม้ใกล้ๆ' },
+      inspect: { title: 'ช่อดอกไม้วันวาเลนไทน์', get images() { return picture('flowers'); }, text: 'กุหลาบแดง คาร์เนชั่นชมพู และดอกสแตติสสีม่วงกับขาว ห่อกระดาษขาวขลิบทอง', scene: bouquetScene, sceneLabel: 'ดูช่อดอกไม้ใกล้ๆ' },
     },
     {
       id: 'val-shirt', label: 'เสื้อแมนยูสีแดง', x: wallMain.x + 20, y: wallMain.y, w: 48, h: 60, solid: false, sortY: 0,
@@ -66,7 +66,7 @@ export default {
         ctx.fillStyle = 'rgba(46,24,48,.22)'; ctx.fillRect(this.x + 10, this.y + 16, 30, 44);
         blit(ctx, A.hanger, this.x + 9, this.y); blit(ctx, A.shirt, this.x, this.y + 7);
       },
-      inspect: { title: 'เสื้อแมนเชสเตอร์ ยูไนเต็ด', images: photo('shirt'), text: 'เสื้อแมนยูสีแดง ของขวัญวาเลนไทน์ที่มาคู่กับช่อดอกไม้' },
+      inspect: { title: 'เสื้อแมนเชสเตอร์ ยูไนเต็ด', get images() { return picture('shirt'); }, text: 'เสื้อแมนยูสีแดง ของขวัญวาเลนไทน์ที่มาคู่กับช่อดอกไม้' },
     },
     {
       id: 'val-perfume', label: 'ถุงหอมกับซองจดหมาย', x: corner.cx - 14, y: corner.baseY - 50, w: 42, h: 50, solid: true,
@@ -78,7 +78,7 @@ export default {
         }
         ctx.globalAlpha = 1;
       },
-      inspect: { title: 'ถุงหอม KARMAKAMET', images: photo('perfume'), text: 'กล่องถุงหอมสีเข้ม กับซองจดหมายสีขาวหนึ่งซอง', scene: perfumeScene, sceneLabel: 'เปิดกล่อง' },
+      inspect: { title: 'ถุงหอม KARMAKAMET', get images() { return picture('perfume'); }, text: 'กล่องถุงหอมสีเข้ม กับซองจดหมายสีขาวหนึ่งซอง', scene: perfumeScene, sceneLabel: 'เปิดกล่อง' },
     },
     {
       id: 'val-dinner', label: 'ไปมื้อค่ำที่ร้าน', x: diningTable.cx - 28, y: diningTable.baseY - 24, w: 56, h: 26, solid: false, sortY: diningTable.sortY,

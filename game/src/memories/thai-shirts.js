@@ -3,9 +3,9 @@ import { RAMP as R, PAL } from '../art/palette.js';
 import { SLOTS } from '../art/layout.js';
 import { sprite, blit, shadow, tone } from './birthday/px.js';
 import { shirt, hanger, poly } from './gifts/art.js';
+import { picture } from './gifts/pictures.js';
 import { shirtScene, worn } from './thai-shirts/scene.js';
 
-const photo = [{ src: new URL('./thai-shirts/photo.jpg', import.meta.url).href, caption: '' }];
 const { coffeeTable, frontRight, frontLeft, wallMain, wallBed } = SLOTS;
 
 const football = (r) => sprite(r * 2 + 3, r * 2 + 3, (p) => {
@@ -67,7 +67,7 @@ export default {
           blit(ctx, A.tag[i], x + 21 + Math.round(Math.sin(t * 1.4 + i * 2) * 0.8), y + 22);
         });
       },
-      inspect: { title: 'เสื้อทีมชาติไทยสีดำ', images: photo, text: 'เสื้อทีมชาติไทยสีดำสองตัว ป้ายยังห้อยอยู่เลย', scene: shirtScene, sceneLabel: 'ลองใส่กัน' },
+      inspect: { title: 'เสื้อทีมชาติไทยสีดำ', get images() { return picture('thai'); }, text: 'เสื้อทีมชาติไทยสีดำสองตัว ป้ายยังห้อยอยู่เลย', scene: shirtScene, sceneLabel: 'ลองใส่กัน' },
     },
     {
       id: 'thai-mirror', label: 'กระจกบานใหญ่', x: frontRight.cx - 20, y: frontRight.baseY - 92, w: 40, h: 92, solid: true,
