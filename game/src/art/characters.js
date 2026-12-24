@@ -150,6 +150,12 @@ const STEP = [
   [[0, 1], [0, 0]],
 ];
 
+// Shorts: the lower half of a leg shows the knee, then a white sock.
+function bareLeg(g, L, x, top, w, h) {
+  rect(g, L.skin[3], x, top + 4, w, 2); rect(g, L.skin[2], x + w - 1, top + 4, 1, 2);
+  if (h > 8) { rect(g, R.steel[5], x, top + 6, w, h - 8); rect(g, R.steel[3], x + w - 1, top + 6, 1, h - 8); }
+}
+
 function legsFront(g, L, frame, back) {
   const len = L.legLen, top = FY - len - 1, [a, b] = STEP[frame], her = L.her;
   [a, b].forEach(([, up], i) => {
@@ -162,6 +168,7 @@ function legsFront(g, L, frame, back) {
     const y = top + h - 1;
     rect(g, L.shoe[1], x, y - (her ? 0 : 1), w, her ? 2 : 3); rect(g, L.shoe[2], x, y - (her ? 0 : 1), w - 1, 1); rect(g, L.shoe[0], x, y + 1, w, 1);
     if (!back && !her) rect(g, L.shoe[0], x + 2, y - 1, 1, 1);
+    if (L.shorts) bareLeg(g, L, x, top, w, h);
   });
   rect(g, L.leg[1], FX - 5, top, 10, 1); rect(g, L.leg[2], FX - 5, top - 1, 10, 1);
 }
@@ -176,6 +183,7 @@ function legsSide(g, L, frame) {
     for (let i = 0; i < h; i++) {
       fx = Math.round((fwd * i) / (len - 1));
       rect(g, C[1], FX - 3 + fx, top + i, w, 1); rect(g, C[0], FX - 3 + fx, top + i, 1, 1); rect(g, C[2], FX - 4 + fx + w, top + i, 1, 1);
+      if (L.shorts && i > 3) { rect(g, i < 6 ? L.skin[near ? 3 : 1] : R.steel[near ? 5 : 3], FX - 3 + fx, top + i, w, 1); }
     }
     const y = top + h - 1;
     rect(g, L.shoe[near ? 1 : 0], FX - 3 + fx, y - (her ? 0 : 1), w + 2, her ? 2 : 3); if (near) rect(g, L.shoe[2], FX - 3 + fx, y - (her ? 0 : 1), w, 1);
@@ -294,6 +302,10 @@ const OUTFITS = {
   redMe: { top: ['#4a0f1c', '#741626', '#b02c38', '#d64c48'], badge: '#c5343c' },
   blueMe: { top: ['#141c5c', '#1c2a86', '#2f4cc8', '#22222d'], badge: '#6484ea' },
   pinkHer: { top: ['#5a1244', '#84195c', '#b83080', '#e276ae'], polo: true, badge: '#fff0f4' },
+  // the football field: blue and black shirt in the sun, a pale tee at night, grey sweatpants for her
+  pitchDay: { top: ['#0c0e26', '#17205c', '#2a3fa8', '#5a78dc'], leg: ['#0e0c16', '#1b1925', '#2b2937', '#454354'], shorts: true, badge: R.red[3] },
+  pitchNight: { top: ['#6f675f', '#a39a8c', '#cfc7b6', '#ebe4d3'], leg: ['#0e0c16', '#1b1925', '#2b2937', '#454354'], shorts: true, badge: '#a39a8c' },
+  pitchHer: { leg: ['#5b5e6c', '#858b98', '#a9b0b8', '#c9cfd2'] },
 };
 
 export function drawCharacter(ctx, who, dir, frame = 0, x = 0, y = 0, t = 0, outfit = null) {
