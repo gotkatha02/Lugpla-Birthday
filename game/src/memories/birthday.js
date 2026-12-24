@@ -1,19 +1,18 @@
 // Birthday memory, 3 September 2026: everything from the original birthday page
-// (cake, wishes, twig, bouquet and the 46 photos) as things in the room.
+// (cake, wishes, twig, bouquet) as things in the room, with an album of hand-painted pictures.
+// got asked for no real photos here (24 Dec 2026), so keep photo files out of this memory.
 import { PAL, RAMP } from '../art/palette.js';
 import { SLOTS } from '../art/layout.js';
 import { sprite, blit, shadow } from './birthday/px.js';
 import * as S from './birthday/sprites.js';
 import { twinkle } from './birthday/fx.js';
 import { birthdayScene, progress } from './birthday/scene.js';
+import { albumScene } from './birthday/album.js';
+import { indexOf } from './birthday/pictures.js';
 import { TEXT } from './birthday/text.js';
 
-const photo = n => ({ src: new URL(`./birthday/photos/p${n}.jpg`, import.meta.url).href, caption: '' });
-const photos = list => list.map(photo);
-const ALL = Array.from({ length: S.COUNT }, (_, i) => i + 1);
-// Photos taken out and about; the first ones hang on the string.
-const OUT = [5, 22, 45, 20, 36, 3, 1, 2, 4, 14, 15, 25, 26, 27, 33, 34, 35, 37, 39, 41, 43, 44, 46];
-const HUNG = OUT.slice(0, 6);
+// The pictures on the string: hand-painted, like the ones in the album.
+const HUNG = ['selfie', 'beach', 'plush', 'cafe', 'grill', 'road'].map(indexOf);
 
 let A = null;
 function paint() {
@@ -44,7 +43,7 @@ function paint() {
     }),
     flame: ['#f4813f', '#ffc65a', '#fff6d2'],
   };
-  // photo string: rope sag per card
+  // picture string: rope sag per card
   A.rope = x => 3 + Math.round(Math.sin((x / wm.w) * Math.PI) * 6);
 }
 
@@ -148,12 +147,12 @@ const objects = [
   {
     id: 'album', label: 'อัลบั้มรูป', ...box.album, solid: false, sortY: 2,
     draw(ctx) { shadow(ctx, this.x + 18, this.y + 21, 17, 1, PAL.shadow); blit(ctx, A.album, this.x, this.y); },
-    inspect: { title: 'อัลบั้มรูปของเรา', images: photos(ALL) },
+    inspect: { title: 'อัลบั้มรูปของเรา', scene: albumScene('selfie'), sceneLabel: 'เปิดอัลบั้ม' },
   },
   {
     id: 'cat', label: 'แมวขาว', ...box.cat, solid: true,
     draw(ctx, t) { shadow(ctx, this.x + 17, this.y + 18, 13, 1, PAL.shadow); blit(ctx, A.cat[Math.sin(t * 1.8) > 0 ? 1 : 0], this.x, this.y); },
-    inspect: { title: 'แมวขาว', images: photos([12, 29]) },
+    inspect: { title: 'แมวขาว', scene: albumScene('cat'), sceneLabel: 'เปิดอัลบั้ม' },
   },
   {
     id: 'photo-string', label: 'รูปบนเชือก', ...box.string, solid: false, sortY: 0,
@@ -167,7 +166,7 @@ const objects = [
         blit(ctx, A.peg, x + a + 8, top - 3);
       });
     },
-    inspect: { title: 'รูปบนเชือก', images: photos(OUT) },
+    inspect: { title: 'รูปบนเชือก', scene: albumScene('beach'), sceneLabel: 'เปิดอัลบั้ม' },
   },
   {
     id: 'keychains', label: 'พวงกุญแจคู่', ...box.keys, solid: false, sortY: 0,
@@ -176,7 +175,7 @@ const objects = [
       ctx.fillStyle = RAMP.wood[4]; ctx.fillRect(this.x + 1, this.y, 18, 1);
       blit(ctx, A.keys, this.x, this.y + 2);
     },
-    inspect: { title: 'พวงกุญแจคู่', images: photos([40]) },
+    inspect: { title: 'พวงกุญแจคู่', scene: albumScene('tags'), sceneLabel: 'เปิดอัลบั้ม' },
   },
   {
     id: 'banner', label: 'ธงวันเกิด', ...box.banner, solid: false, sortY: 0,
@@ -193,7 +192,7 @@ export default {
   date: '2026-09-03',
   title: 'วันเกิดน้องลูกปลา',
   theme: 'birthday',
-  async preload() { await S.loadThumbs(); if (!A) paint(); },
+  async preload() { if (!A) paint(); },
   drawBack(ctx) {
     if (!A) return;
     blit(ctx, A.garland, 0, 0);

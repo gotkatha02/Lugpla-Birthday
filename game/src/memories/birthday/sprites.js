@@ -1,5 +1,6 @@
 // Birthday sprites, painted in code from the shared palette.
 import { RAMP, PAL } from '../../art/palette.js';
+import { thumb, indexOf } from './pictures.js';
 import { Pix, sprite, tone, rng, lerp, clamp } from './px.js';
 
 const R = RAMP;
@@ -174,7 +175,7 @@ export const foil = d => sprite(23, 35, p => {
   p.px(4, 4, '#ffffff'); p.px(5, 4, '#ffffff'); p.px(4, 5, '#ffffff');
 });
 
-/* ---------- bunting and photos ---------- */
+/* ---------- bunting and pictures ---------- */
 
 const FONT = {
   H: ['#.#', '#.#', '###', '#.#', '#.#'], A: ['.#.', '#.#', '###', '#.#', '#.#'], P: ['##.', '#.#', '##.', '#..', '#..'],
@@ -195,28 +196,14 @@ export const pennant = hex => sprite(11, 11, p => {
   p.outline();
 });
 
-export const COUNT = 46;
-let sheets = null;
-export async function loadThumbs() {
-  if (sheets) return;
-  const load = f => new Promise((ok, no) => {
-    const i = new Image();
-    i.onload = () => ok(i); i.onerror = no;
-    i.src = new URL(f, import.meta.url).href;
-  });
-  const [big, mini] = await Promise.all([load('./thumbs.png'), load('./thumbs-mini.png')]);
-  sheets = { big, mini };
-}
-
-// Polaroid holding a pixel version of photo n (1..46).
-export function polaroid(n, mini = false) {
+// Polaroid holding hand-painted picture i.
+export function polaroid(i, mini = false) {
   const w = mini ? 14 : 44, h = mini ? 14 : 46, b = mini ? 2 : 4, foot = mini ? 4 : 10;
   return sprite(w + b * 2 + 2, h + b + foot + 2, p => {
     p.rect(1, 1, w + b * 2, h + b + foot, '#fffdf4');
     p.rect(1, h + b + foot, w + b * 2, 1, R.cream[2]);
     p.rect(w + b * 2, 1, 1, h + b + foot, R.cream[2]);
-    p.rect(1 + b, 1 + b, w, h, R.ink[1]);
-    if (sheets) p.ctx.drawImage(mini ? sheets.mini : sheets.big, ((n - 1) % 8) * w, Math.floor((n - 1) / 8) * h, w, h, 1 + b, 1 + b, w, h);
+    p.draw(thumb(i, w, h), 1 + b, 1 + b);
     p.outline(mini ? PAL.outline : '#7a5a58');
   });
 }
@@ -341,7 +328,7 @@ export const card = () => sprite(18, 18, p => {
   p.outline(PAL.outline);
 });
 
-// The two leather name tags from one of the photos.
+// The two leather name tags.
 export const keychains = () => sprite(20, 22, p => {
   const tag = (x, y, ramp, studs) => {
     p.rect(x + 1, y, 3, 2, R.steel[3]); p.px(x + 2, y + 1, R.steel[0]);
@@ -362,9 +349,9 @@ export const album = () => sprite(36, 22, p => {
     return y >= 2 + Math.round(Math.abs(u - 0.4) * 2) && y <= 17 + Math.round(Math.sin(u * 3) * 0.9) ? tone(R.cream, u < 0.12 ? 0.4 : 0.9, x, y, 0) : null;
   });
   page(2); page(18);
-  if (sheets) for (const [n, x, y] of [[12, 4, 5], [5, 21, 5]]) {
+  for (const [i, x, y] of [[indexOf('cat'), 4, 5], [indexOf('car'), 21, 5]]) {
     p.rect(x - 1, y - 1, 12, 11, '#fffdf4');
-    p.ctx.drawImage(sheets.mini, ((n - 1) % 8) * 14 + 2, Math.floor((n - 1) / 8) * 14 + 2, 10, 9, x, y, 10, 9);
+    p.draw(thumb(i, 10, 9), x, y);
   }
   p.outline(PAL.outline);
 });
