@@ -90,22 +90,23 @@ figcaption{min-height:1.7em}
 #cal-month{text-align:center;line-height:1.4}
 #cal-year{font-size:1.2rem}
 #cal-list p{text-align:center;padding:12px}
-#cal-list{display:grid;gap:8px;padding:6px 3px 3px}
-#cal-list .pbtn{justify-content:flex-start;margin:3px;text-align:left}
+#cal-list,#places-list{display:grid;gap:8px;padding:6px 3px 3px}
+#cal-list .pbtn,#places-list .pbtn{justify-content:flex-start;margin:3px;text-align:left}
 #cal-list .now{background:var(--paper2)}
-#cal-list small{display:block;font-weight:500;line-height:1.3}
+#cal-list small,#places-list small{display:block;font-weight:500;line-height:1.3}
 
 #warp{position:fixed;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;gap:16px;color:#fff6e0;font-size:1.3rem;font-weight:700;text-align:center;pointer-events:none}
 .leaf{width:150px;background:var(--paper);color:var(--ink);display:grid;justify-items:center;padding-bottom:8px;box-shadow:0 -4px var(--edge),0 4px var(--edge),-4px 0 var(--edge),4px 0 var(--edge)}
 .leaf b{background:var(--accent);color:#fff;width:100%}
 .leaf strong{font-size:4rem;line-height:1.25}
 .leaf span{line-height:1.2}
+#warp-title{white-space:pre-line}
 #toast{position:fixed;z-index:8;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);padding:8px 18px;font-weight:700;text-align:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge)}
 @media (max-height:480px){.card{padding:8px;gap:4px}#title{gap:8px}#photo img{height:42vh}.cal{width:min(100%,700px);display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto auto auto 1fr;gap:4px 14px;align-content:start}.cal header{grid-column:1/-1}.cal .nav{grid-column:1;grid-row:2}#cal-months{grid-column:1;grid-row:3;grid-template-columns:repeat(4,1fr)}#cal-months button{min-height:36px}#cal-list{grid-column:1;grid-row:4;align-content:start}#cal-month{grid-column:2;grid-row:2;align-self:center}#cal-grid{grid-column:2;grid-row:3/5;align-content:start}#title h1{font-size:2.2rem}#cal-grid span,#cal-grid button{min-height:32px}#hud .pbtn{min-height:44px}}
 @media (max-height:480px) and (orientation:landscape){
   /* The room fills the height, so controls move into the side margins. */
   #btn-cal{flex-direction:column;gap:0;padding:4px 6px}#btn-cal span{font-size:10px;line-height:1.3;width:46px;white-space:normal;text-align:center}
-  #hud{align-items:flex-start}#btn-swap{order:2}#btn-snd{position:absolute;right:8px;top:66px}
+  #hud{align-items:flex-start}#btn-home{position:absolute;left:8px;top:84px}#places-list{grid-column:1/-1;grid-template-columns:1fr 1fr}#btn-swap{order:2}#btn-snd{position:absolute;right:8px;top:66px}
   #photo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin:0}#photo .nav{display:contents}
   #photo img{grid-column:2;grid-row:1;height:58vh}#prev{grid-column:1;grid-row:1}#next{grid-column:3;grid-row:1}
   #count{grid-column:2;grid-row:3;line-height:1.3}#photo figcaption{grid-column:2;grid-row:2;min-height:0}

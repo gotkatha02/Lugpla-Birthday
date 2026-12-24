@@ -12,20 +12,28 @@ if (!memories.length) { $('start').textContent = 'โหลดไม่สำเ
 
 /* ---- state ---- */
 const world = new World(house);
-const calendarSpot = { id: 'calendar', label: 'ปฏิทิน', ...house.CALENDAR, isCalendar: true };
+const places = memories.filter((m) => m.place);
+const calendarSpot = { id: 'calendar', label: 'ปฏิทิน', ...house.CALENDAR, open: openCalendar };
+const doorSpot = { id: 'door', label: 'ออกไปข้างนอก', ...house.DOOR, open: openDoor };
 const particles = [];
-let memory, objects, focus = null, scene = null, warp = null, started = false, time = 0, stepDist = 0;
+// room is where we are: the house module, or the place object of a memory (same shape).
+let memory, room = house, roomW = W, homeMemory, objects, focus = null, scene = null, warp = null, started = false, time = 0, stepDist = 0;
 const theme = () => memory.theme || 'home';
 
 function setMemory(m) {
-  memory = m; objects = [...m.objects, calendarSpot];
-  world.setObjects(m.objects); world.spawn();
+  memory = m; room = m.place || house; roomW = room.width || W;
+  if (!m.place) homeMemory = m;
+  const spots = m.place ? [{ id: 'exit', label: 'กลับบ้าน', ...room.EXIT, open: goHome }] : [calendarSpot, ...(places.length ? [doorSpot] : [])];
+  objects = [...m.objects, ...spots];
+  world.enter(room, m.objects);
+  if (buf.width !== roomW) { buf.width = roomW; g.imageSmoothingEnabled = false; }
+  cam = camTarget();
+  $('btn-home').hidden = !m.place;
   document.body.dataset.theme = theme();
   $('date-label').textContent = ui.dateParts(m.date).short;
-  audio.setMusic(theme());
+  audio.setMusic(m.music || theme());
 }
-// ?d=<id> opens a given memory, otherwise the newest one.
-setMemory(memories.find((m) => m.id === new URLSearchParams(location.search).get('d')) || memories.at(-1));
+const camTarget = () => Math.max(0, Math.min(roomW - viewW, world.player.x - viewW / 2));
 
 /* ---- screen: draw at 480x270, then scale up without smoothing ---- */
 const buf = Object.assign(document.createElement('canvas'), { width: W, height: H });
@@ -53,6 +61,10 @@ function layout() {
 }
 addEventListener('resize', layout); touch.addEventListener('change', layout);
 
+// ?d=<id> opens a given memory, otherwise the newest one at home.
+homeMemory = memories.findLast((m) => !m.place) || memories.at(-1);
+setMemory(memories.find((m) => m.id === new URLSearchParams(location.search).get('d')) || homeMemory);
+
 /* ---- drawing ---- */
 const failed = new Set();
 function safely(key, fn) {
@@ -64,17 +76,17 @@ function person(c) { characters.drawCharacter(g, c.who, c.dir, frameOf(c), Math.
 
 function drawWorld() {
   const th = theme();
-  safely('house', () => house.drawHouse(g, time, th));
+  safely('room', () => (memory.place ? room.draw(g, time) : house.drawHouse(g, time, th)));
   safely('back', () => memory.drawBack?.(g, time));
   const items = [
-    ...(house.PROPS || []).map((p, i) => ({ y: p.baseY, key: `prop${i}`, draw: () => p.draw(g, time, th) })),
+    ...(room.PROPS || []).map((p, i) => ({ y: p.baseY, key: `prop${i}`, draw: () => p.draw(g, time, th) })),
     ...memory.objects.map((o) => ({ y: o.sortY ?? o.y + o.h, key: o.id, draw: () => o.draw(g, time) })),
     { y: world.buddy.y, key: 'buddy', draw: () => person(world.buddy) },
     { y: world.player.y + 0.1, key: 'player', draw: () => person(world.player) },
   ].sort((a, b) => a.y - b.y);
   for (const i of items) safely(i.key, i.draw);
   safely('front', () => memory.drawFront?.(g, time));
-  safely('foreground', () => house.drawForeground?.(g, time, th));
+  safely('foreground', () => room.drawForeground?.(g, time, th));
   if (started && !warp) {
     for (const o of objects) if (o !== focus) twinkle(o);
     if (focus) arrow(focus);
@@ -100,17 +112,17 @@ function heart(x, y, color) {
 function hearts(c, n = 5) { for (let i = 0; i < n; i++) particles.push({ x: c.x + (Math.random() - 0.5) * 18, y: c.y - 34 - Math.random() * 6, vx: (Math.random() - 0.5) * 14, life: 0.7 + Math.random() * 0.6 }); }
 
 function present() {
-  let src = buf;
+  let src = buf, from = scene ? W : roomW;
   if (warp) {
     // Mosaic: shrink the picture, then blow it back up in chunky blocks.
     const n = 1 + Math.round(warp.amount * 20);
     if (n > 1) {
-      tiny.width = Math.ceil(W / n); tiny.height = Math.ceil(H / n);
+      tiny.width = Math.ceil(roomW / n); tiny.height = Math.ceil(H / n);
       tg.imageSmoothingEnabled = true; tg.drawImage(buf, 0, 0, tiny.width, tiny.height); src = tiny;
     }
   }
-  const x = scene ? 0 : Math.round(cam), r = src.width / W;
-  sg.drawImage(src, x * r, 0, viewW * r, H * r, 0, 0, screen.width, screen.height);
+  const x = scene ? 0 : Math.round(cam), r = src === buf ? 1 : src.width / from;
+  sg.drawImage(src, x * r, 0, viewW * r, src.height, 0, 0, screen.width, screen.height);
   if (warp) { sg.fillStyle = theme() === 'christmas' ? '#10231f' : '#1d1430'; sg.globalAlpha = Math.min(1, warp.amount * 1.1); sg.fillRect(0, 0, screen.width, screen.height); sg.globalAlpha = 1; }
 }
 function placePrompt() {
@@ -127,11 +139,14 @@ function placePrompt() {
 /* ---- actions ---- */
 function inspect(o) {
   world.stop(); world.face(o);
-  if (o.isCalendar) return ui.openCalendar(memories, memory, warpTo);
+  if (o.open) return o.open();
   const i = o.inspect;
   if (i.scene && !i.text && !i.images?.length) enterScene(i.scene);
   else ui.openPanel(i, () => enterScene(i.scene));
 }
+function openCalendar() { ui.openCalendar(memories, memory, warpTo); }
+function openDoor() { ui.openPlaces(places, warpTo); }
+function goHome() { warpTo(homeMemory); }
 function enterScene(s) {
   scene = s; audio.duck(true); $('scene-close').hidden = false; $('hud').hidden = true; layout();
   const api = { close: () => { if (scene === s) leaveScene(); }, caption: ui.caption, sfx, toast: ui.toast };
@@ -174,7 +189,8 @@ addEventListener('keydown', (e) => {
   if (DIRS[e.code]) { keys.add(e.code); e.preventDefault(); return; }
   if (e.repeat || e.target instanceof HTMLButtonElement && e.key !== 'Tab') { if (e.code !== 'KeyE') return; }
   if (['Enter', 'Space', 'KeyE'].includes(e.code)) { e.preventDefault(); act(); }
-  else if (e.code === 'KeyC') ui.openCalendar(memories, memory, warpTo);
+  else if (e.code === 'KeyC') openCalendar();
+  else if (e.code === 'KeyH' && memory.place) goHome();
   else if (e.code === 'KeyQ') swap();
 });
 addEventListener('keyup', (e) => { keys.delete(e.code); if (scene) scene.keyUp?.(e); });
@@ -202,7 +218,7 @@ screen.addEventListener('pointerdown', (e) => {
   // Smallest match wins, so a little thing in front of a big one can still be picked.
   const hit = objects.filter((o) => inside(p, o.hit || o, o.hit ? 0 : 5)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
   if (!hit && inside(p, body(c), 2)) { hearts(c); sfx('pop'); return; }
-  if (hit) world.walkTo((x, y) => { const d = world.distance(hit, x, y), behind = hit.y + hit.h > house.FLOOR.y && y < hit.y + hit.h ? 24 : 0; return Math.max(d, 10) + behind + Math.abs(hit.x + hit.w / 2 - x) * 0.1; }, () => {
+  if (hit) world.walkTo((x, y) => { const d = world.distance(hit, x, y), behind = hit.y + hit.h > room.FLOOR.y && y < hit.y + hit.h ? 24 : 0; return Math.max(d, 10) + behind + Math.abs(hit.x + hit.w / 2 - x) * 0.1; }, () => {
     if (world.distance(hit) < 40) inspect(hit);
   });
   else world.walkTo((x, y) => Math.hypot(x - p.x, y - p.y));
@@ -228,7 +244,8 @@ for (const type of ['pointerup', 'pointercancel']) stickEl.addEventListener(type
 
 const mute = () => { document.querySelector('#btn-snd .ic').style.backgroundImage = icon(audio.toggleMute() ? 'mute' : 'sound'); };
 $('act').onclick = () => { if (!busy()) act(); };
-$('btn-cal').onclick = () => { if (!busy()) ui.openCalendar(memories, memory, warpTo); };
+$('btn-cal').onclick = () => { if (!busy()) openCalendar(); };
+$('btn-home').onclick = () => { if (!busy()) goHome(); };
 $('btn-swap').onclick = () => { if (!busy()) swap(); };
 $('btn-snd').onclick = mute;
 $('scene-close').onclick = () => { if (scene) leaveScene(); };
@@ -250,8 +267,7 @@ function update(dt) {
   if (world.player.moving) { stepDist += dt; if (stepDist > 0.26) { stepDist = 0; sfx('step'); } }
   focus = warp ? null : world.nearest(objects);
   for (let i = particles.length; i--;) { const p = particles[i]; p.life -= dt; p.y -= 18 * dt; p.x += p.vx * dt; if (p.life <= 0) particles.splice(i, 1); }
-  const target = Math.max(0, Math.min(W - viewW, world.player.x - viewW / 2));
-  cam += (target - cam) * Math.min(1, dt * 7);
+  cam += (camTarget() - cam) * Math.min(1, dt * 7);
 }
 let last = performance.now();
 function frame(now) {
@@ -273,5 +289,5 @@ start.onclick = () => {
   audio.unlockAudio(); started = true; $('title').classList.add('out'); setTimeout(() => { $('title').hidden = true; }, 500);
   $('hud').hidden = false; start.blur(); layout(); hearts(world.player); setTimeout(() => sfx('sparkle'), 150);
 };
-layout(); cam = Math.max(0, Math.min(W - viewW, world.player.x - viewW / 2));
+layout(); cam = camTarget();
 requestAnimationFrame(frame);

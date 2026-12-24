@@ -1,45 +1,42 @@
 // Walking, collisions, path finding and the partner who follows along.
-const CELL = 8, COLS = 60, ROWS = 34, SPEED = 78;
+const CELL = 8, ROWS = 34, SPEED = 78;
 const HALF_W = 7, FOOT_H = 5;
 
 export class World {
-  constructor(house) {
-    this.house = house;
+  constructor(room) {
     this.player = { who: 'partner', x: 0, y: 0, dir: 'down', dist: 0, moving: false };
     this.buddy = { who: 'me', x: 0, y: 0, dir: 'down', dist: 0, moving: false };
-    this.setObjects([]);
-    this.spawn();
+    this.enter(room, []);
   }
 
-  setObjects(objects) {
-    this.objects = objects;
-    this.solids = [...this.house.COLLIDERS];
+  /** Moves both characters into a room: the house, or a place that a memory brings along. */
+  enter(room, objects) {
+    this.room = room; this.cols = Math.ceil((room.width || 480) / CELL);
+    this.solids = [...room.COLLIDERS];
     for (const o of objects) {
       if (o.collider) this.solids.push(o.collider);
       else if (o.solid) this.solids.push({ x: o.x, y: o.y + o.h - 10, w: o.w, h: 10 });
     }
-    this.path = [];
-  }
-
-  spawn() {
-    const s = this.nearestFree(this.house.SPAWN);
-    Object.assign(this.player, s, { dir: 'down', moving: false });
-    const b = this.nearestFree(this.house.SPAWN.partner || { x: s.x - 22, y: s.y });
-    Object.assign(this.buddy, b, { dir: 'down', moving: false });
-    this.path = []; this.trail = [{ ...b }, { ...s }];
+    const { SPAWN } = room, s = this.nearestFree(SPAWN);
+    Object.assign(this.player, s, { dir: SPAWN.dir || 'down', moving: false });
+    const b = this.nearestFree(SPAWN.partner || { x: s.x - 22, y: s.y });
+    Object.assign(this.buddy, b, { dir: SPAWN.partner?.dir || SPAWN.dir || 'down', moving: false });
+    this.stop(); this.trail = [{ ...b }, { ...s }];
   }
 
   free(x, y) {
-    const f = this.house.FLOOR;
+    const f = this.room.FLOOR;
     if (x - HALF_W < f.x || x + HALF_W > f.x + f.w || y - FOOT_H < f.y || y > f.y + f.h) return false;
     return !this.solids.some((c) => x + HALF_W > c.x && x - HALF_W < c.x + c.w && y > c.y && y - FOOT_H < c.y + c.h);
   }
 
+  cell(i) { return { x: (i % this.cols) * CELL + CELL / 2, y: ((i / this.cols) | 0) * CELL + CELL / 2 }; }
+
   nearestFree(p) {
     let best = p, bd = Infinity;
     if (this.free(p.x, p.y)) return { x: p.x, y: p.y };
-    for (let i = 0; i < COLS * ROWS; i++) {
-      const c = cell(i), d = Math.hypot(c.x - p.x, c.y - p.y);
+    for (let i = 0; i < this.cols * ROWS; i++) {
+      const c = this.cell(i), d = Math.hypot(c.x - p.x, c.y - p.y);
       if (d < bd && this.free(c.x, c.y)) { bd = d; best = c; }
     }
     return { x: best.x, y: best.y };
@@ -53,29 +50,29 @@ export class World {
 
   /** Walks to the reachable spot that scores lowest. */
   walkTo(score, onArrive = null) {
-    const p = this.player, prev = new Int32Array(COLS * ROWS).fill(-2);
+    const p = this.player, prev = new Int32Array(this.cols * ROWS).fill(-2);
     const queue = [];
     // Start from every cell in a straight line of sight, since the player is rarely on the grid.
     const sc = Math.floor(p.x / CELL), sr = Math.floor(p.y / CELL);
     for (let r = sr - 1; r <= sr + 1; r++) for (let c = sc - 1; c <= sc + 1; c++) {
-      if (r < 0 || c < 0 || r >= ROWS || c >= COLS) continue;
-      const i = r * COLS + c, q = cell(i);
+      if (r < 0 || c < 0 || r >= ROWS || c >= this.cols) continue;
+      const i = r * this.cols + c, q = this.cell(i);
       if (this.free(q.x, q.y) && this.clear(p, q)) { prev[i] = -1; queue.push(i); }
     }
     let best = -1, bs = score(p.x, p.y);
     for (let k = 0; k < queue.length; k++) {
-      const i = queue[k], q = cell(i), s = score(q.x, q.y);
+      const i = queue[k], q = this.cell(i), s = score(q.x, q.y);
       if (s < bs - 0.01) { bs = s; best = i; }
-      const c = i % COLS, r = (i / COLS) | 0;
+      const c = i % this.cols, r = (i / this.cols) | 0;
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const nc = c + dc, nr = r + dr, j = nr * COLS + nc;
-        if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || prev[j] !== -2) continue;
-        const n = cell(j);
+        const nc = c + dc, nr = r + dr, j = nr * this.cols + nc;
+        if (nc < 0 || nr < 0 || nc >= this.cols || nr >= ROWS || prev[j] !== -2) continue;
+        const n = this.cell(j);
         if (this.free(n.x, n.y) && this.clear(q, n)) { prev[j] = i; queue.push(j); }
       }
     }
     const cells = [];
-    for (let i = best; i >= 0; i = prev[i]) cells.unshift(cell(i));
+    for (let i = best; i >= 0; i = prev[i]) cells.unshift(this.cell(i));
     this.path = [];
     let from = p;
     while (cells.length) {
@@ -92,7 +89,7 @@ export class World {
 
   /** Distance from a pair of feet to an object; things on the wall count from the floor below them. */
   distance(o, x = this.player.x, y = this.player.y) {
-    const top = this.house.FLOOR.y + FOOT_H, bottom = Math.max(o.y + o.h, top);
+    const top = this.room.FLOOR.y + FOOT_H, bottom = Math.max(o.y + o.h, top);
     const near = o.solid ? Math.max(bottom - 10, top) : bottom;
     const dx = Math.max(o.x - x, 0, x - o.x - o.w), dy = Math.max(near - y, 0, y - bottom);
     return Math.hypot(dx, dy);
@@ -169,7 +166,6 @@ export class World {
   }
 }
 
-const cell = (i) => ({ x: (i % COLS) * CELL + CELL / 2, y: ((i / COLS) | 0) * CELL + CELL / 2 });
 // Keeps the current facing on near-diagonals so the sprite does not flicker.
 function aim(c, dx, dy) {
   const horizontal = c.dir === 'left' || c.dir === 'right';
