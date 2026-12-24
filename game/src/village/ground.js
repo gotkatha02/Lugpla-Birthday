@@ -105,6 +105,7 @@ function litter(g, x0, y0, w, h) {
   const r = rng(9), open = (x, y) => {
     if (y < 64 || y > 1508 || L.PATHS.some((p) => inside(p, x, y))) return 'no';
     let lane = 0; for (let i = 1; i < L.LANES.length; i++) if (Math.abs(y - L.LANES[i]) < Math.abs(y - L.LANES[lane])) lane = i;
+    if (inside({ ...L.WORKSHOP, h: 134 }, x, y)) return 'no';
     if (y > 1066 && y < 1316 && !(y < 1198 && x > 860)) return 'no';
     const d = roadDistance(x, y, L.mainX(y), lane);
     return d < 0 ? 'road' : d < 18 ? 'no' : 'grass';
@@ -176,7 +177,7 @@ export function drawWater(g, t, v) {
     }
   };
   glint({ x: 0, y: CANAL.y + 18, w: BRIDGE.x - 6, h: CANAL.h - 20 }, 120, '#9ed0bd', 11);
-  glint({ x: BRIDGE.x + BRIDGE.w + 6, y: CANAL.y + 18, w: L.W - BRIDGE.x - BRIDGE.w - 6, h: CANAL.h - 20 }, 90, '#9ed0bd', 211);
+  glint({ x: BRIDGE.x + BRIDGE.w + 6, y: CANAL.y + 18, w: L.W - BRIDGE.x - BRIDGE.w - 6, h: 14 }, 40, '#9ed0bd', 211);
   glint({ x: P.x + 18, y: P.y + 44, w: P.w - 36, h: P.h - 62 }, 34, '#e9fbf8', 311);
   glint({ x: LILY.x + 14, y: LILY.y + 12, w: LILY.w - 28, h: LILY.h - 20 }, 8, '#9ed0bd', 411);
   glint({ x: 28, y: 76, w: 240, h: 160 }, 50, '#9ed0bd', 511);

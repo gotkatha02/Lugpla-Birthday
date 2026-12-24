@@ -88,7 +88,7 @@ export const BIKES = [[690, 1197], [236, 812]].map(([x, y]) => ({ x, y }));
 // Poles stand where two plots meet, so they never block a gate.
 export const POLES = [[402, 806, 1022, 1200], [90, 402, 806, 1022, 1238], [178, 902, 1118, 1334], [178, 394, 612, 970, 1186], [178, 394, 612, 988, 1366], [178, 394, 612]]
   .flatMap((xs, lane) => xs.map((x) => ({ x, y: LANES[lane] - EDGE + 9, lane })));
-export const LAMPS = [[596, 60], [700, 420], [604, 420], [704, 1216], [844, 1216], [704, 1304], [844, 1304], [530, 590], [1240, 990]].map(([x, y]) => ({ x, y }));
+export const LAMPS = [[700, 420], [604, 420], [704, 1216], [844, 1216], [704, 1304], [844, 1304], [530, 590], [1240, 990]].map(([x, y]) => ({ x, y }));
 export const CART = { x: 700, y: 648 };                        // ice cream cart by the first park
 export const BOARDS = [[572, 207], [764, 610], [724, 1104]].map(([x, y]) => ({ x, y })); // village map boards
 export const TABLES = [[612, 1190], [648, 1168]].map(([x, y]) => ({ x, y })); // café terrace

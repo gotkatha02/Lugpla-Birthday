@@ -101,7 +101,7 @@ function paintHouse(p, seed, home) {
   windowAt(p, 38, 87, 7, 10, null, home);
   for (let j = 0; j < 8; j++) tiles(p, 3 - (j >> 2), 101 + (j >> 2), 75 + j, j, roof, 0.62 - j * 0.02);
   p.rect(1, 74, 102, 1, INK); p.rect(1, 83, 102, 1, INK); p.each(5, 84, 94, 3, () => 'rgba(46,24,48,0.28)');
-  if (!home && r() < 0.4) { p.rect(38, 60, 9, 7, INK); p.rect(39, 61, 7, 5, '#dbe0e2'); p.rect(40, 62, 4, 3, '#858b9c'); } // air conditioner
+  if (!home && r() < 0.4 && mid >= 0.7) { p.rect(38, 60, 9, 7, INK); p.rect(39, 61, 7, 5, '#dbe0e2'); p.rect(40, 62, 4, 3, '#858b9c'); } // air conditioner
   leaves(p, 1, 100, 13, 9, r, r() < 0.5 && FLOWERS[Math.floor(r() * 4)]);
   // fence, two gates and what grows over it
   const style = home ? 0 : r(), g0 = 104;

@@ -7,7 +7,8 @@ import { paintGround, drawGround, drawWater, seen } from './ground.js';
 import { house, workshop, cafe } from './houses.js';
 import { paintThings, stand } from './things.js';
 
-let tiles = null, cloud, map = '';
+let tiles = null, cloud;
+const map = { src: '' }; // painted by preload, shown on the boards
 const PROPS = []; // filled by preload
 
 async function preload() {
@@ -33,7 +34,7 @@ async function preload() {
   L.TABLES.forEach((o) => add(A.table, o, 14));
   add(A.arch, { x: L.mainX(64), y: 70 }, 0);
   cloud = clouds();
-  tiles = painted; map = picture();
+  tiles = painted; map.src = picture();
 }
 
 // Garden wall round the whole village.
@@ -127,7 +128,7 @@ const spot = (id, label, box, title, text, more = {}) => ({ id, label, ...box, i
 const around = (o, w, h) => ({ x: o.x - w / 2, y: o.y - h, w, h });
 const objects = [
   { id: 'our-car', label: 'ขึ้นรถไปเที่ยว', ...around(L.OUR_CAR, 60, 28), places: true, draw() {} },
-  ...L.BOARDS.map((b, i) => spot(`map-${i}`, 'ดูแผนที่', around(b, 34, 32), 'แผนที่หมู่บ้าน', 'หัวใจสีชมพูคือบ้านของเรา', { get images() { return [{ src: map }]; } })),
+  ...L.BOARDS.map((b, i) => spot(`map-${i}`, 'ดูแผนที่', around(b, 34, 32), 'แผนที่หมู่บ้าน', 'หัวใจสีชมพูคือบ้านของเรา', { images: [map] })),
   spot('cafe', 'คาเฟ่ริมสระ', { x: L.CAFE.x + 44, y: L.CAFE.y + 54, w: 28, h: 30 }, 'คาเฟ่ริมสระ', 'กลิ่นครัวซองต์อบใหม่ลอยออกมาถึงหน้าร้าน'),
   spot('pool', 'สระว่ายน้ำ', { x: L.POOL.x + 20, y: L.POOL.y + 90, w: 88, h: 42 }, 'สระว่ายน้ำ', 'น้ำใสแจ๋ว มีห่วงยางสีชมพูลอยอยู่หนึ่งอัน'),
   spot('isle', 'วงเวียน', around({ x: L.ROUND.x, y: L.ROUND.y + 12 }, 40, 26), 'วงเวียน', 'ดอกไม้กลางวงเวียนกำลังบาน'),
