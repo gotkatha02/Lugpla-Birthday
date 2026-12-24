@@ -61,7 +61,7 @@ const box = {
   cat: { x: frontCentre.cx + 6, y: frontCentre.baseY - 30, w: 32, h: 20 },
   keys: { x: 340, y: 60, w: 20, h: 24 },
   string: { x: wallMain.x, y: wallMain.y, w: wallMain.w, h: 40 },
-  banner: { x: wallBed.x, y: wallBed.y, w: wallBed.w, h: 36 },
+  banner: { x: wallBed.x, y: wallBed.y + 9, w: wallBed.w, h: 36 },
 };
 
 const objects = [
@@ -73,8 +73,13 @@ const objects = [
       blit(ctx, A.cake, x, y);
       S.smallCandles.forEach((c, i) => {
         const cx = x + c.x, cy = y + c.y;
-        ctx.fillStyle = PAL.outline; ctx.fillRect(cx - 1, cy - 7, 3, 8);
-        for (let j = 0; j < 7; j++) { ctx.fillStyle = j & 2 ? RAMP.rose[3] : PAL.white; ctx.fillRect(cx, cy - j, 1, 1); }
+        // two pixels wide: lit side and shaded side
+        for (let j = 0; j < 7; j++) {
+          const pink = (j + i) & 2;
+          ctx.fillStyle = pink ? RAMP.rose[3] : PAL.white; ctx.fillRect(cx - 1, cy - j, 1, 1);
+          ctx.fillStyle = pink ? RAMP.rose[1] : RAMP.rose[2]; ctx.fillRect(cx, cy - j, 1, 1);
+        }
+        ctx.fillStyle = PAL.outline; ctx.fillRect(cx - 1, cy - 7, 1, 1);
         if (progress.blown) return;
         const f = Math.floor(t * 8 + i * 1.7) % 3;
         ctx.fillStyle = 'rgba(255,206,122,.35)'; ctx.fillRect(cx - 2, cy - 12, 5, 5);
@@ -141,10 +146,6 @@ const objects = [
     inspect: { title: 'ลูกโป่งเลข 25', text: TEXT.candles[1] },
   },
   {
-    id: 'rug', label: '', x: frontCentre.cx - 42, y: frontCentre.baseY - 34, w: 0, h: 0, solid: false, sortY: 1, decor: true,
-    draw(ctx) { blit(ctx, A.rug, this.x, this.y); },
-  },
-  {
     id: 'album', label: 'อัลบั้มรูป', ...box.album, solid: false, sortY: 2,
     draw(ctx) { shadow(ctx, this.x + 18, this.y + 21, 17, 1, PAL.shadow); blit(ctx, A.album, this.x, this.y); },
     inspect: { title: 'อัลบั้มรูปของเรา', images: photos(ALL) },
@@ -161,8 +162,8 @@ const objects = [
       ctx.fillStyle = RAMP.wood[1];
       for (let i = 0; i < w; i++) ctx.fillRect(x + i, y + A.rope(i), 1, 1);
       A.hung.forEach((im, i) => {
-        const a = 2 + i * 22, top = y + A.rope(a + 10) + 1, sw = Math.sin(t * 1.1 + i * 1.3) * 1.2;
-        for (let j = 0; j < im.height; j += 4) ctx.drawImage(im, 0, j, im.width, 4, x + a + Math.round((sw * j) / im.height), top + j, im.width, 4);
+        const a = 2 + i * 22, top = y + A.rope(a + 10) + 1, sw = Math.round(Math.sin(t * 1.1 + i * 1.3) * 0.8);
+        blit(ctx, im, x + a + sw, top);
         blit(ctx, A.peg, x + a + 8, top - 3);
       });
     },
@@ -185,7 +186,7 @@ const objects = [
 ];
 
 // A few loose balloons that drift under the ceiling.
-const LOOSE = [[150, 0], [222, 3], [292, 1], [452, 4]];
+const LOOSE = [[150, 0], [222, 3], [292, 1], [456, 4]];
 
 export default {
   id: 'birthday',
@@ -193,11 +194,15 @@ export default {
   title: 'วันเกิดน้องลูกปลา',
   theme: 'birthday',
   async preload() { await S.loadThumbs(); if (!A) paint(); },
-  drawBack(ctx) { if (A) blit(ctx, A.garland, 0, 0); },
+  drawBack(ctx) {
+    if (!A) return;
+    blit(ctx, A.garland, 0, 0);
+    blit(ctx, A.rug, frontCentre.cx - 42, frontCentre.baseY - 34);
+  },
   drawFront(ctx, t) {
     if (!A) return;
     LOOSE.forEach(([x, c], i) => {
-      const im = A.balloons[c], bx = Math.round(x + Math.sin(t * 0.35 + i * 2) * 5), by = Math.round(12 + Math.sin(t * 0.8 + i) * 2);
+      const im = A.balloons[c], bx = Math.round(x + Math.sin(t * 0.35 + i * 2) * 5), by = Math.round((x > 430 ? 24 : 12) + Math.sin(t * 0.8 + i) * 2);
       ctx.fillStyle = RAMP.cream[1];
       for (let j = 0; j < 18; j++) ctx.fillRect(bx + Math.round(im.width / 2 + Math.sin(j * 0.35 + t * 1.6 + i) * 1.3), by + im.height - 2 + j, 1, 1);
       blit(ctx, im, bx, by);

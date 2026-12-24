@@ -67,6 +67,7 @@ export function cakeStage({ caption, sfx, go, progress }) {
   const nextPhoto = () => { if (!queue.length) queue = shuffled(); return queue.pop(); };
   const cards = SLOTS.map(([x, y, deg], i) => ({ x, y, deg, img: tilt(polaroid(nextPhoto()), deg), born: 0.25 + i * 0.13, flip: 1, next: null }));
   const air = Array.from({ length: 9 }, (_, i) => ({ x: r() * 480, y: r() * 300, v: 7 + r() * 8, p: r() * 6, img: A.balloons[i % 5] }));
+  progress.blown = false; // coming back lights the candles again
   caption(TEXT.counter(7));
 
   const turn = c => { if (!c.next) { c.next = tilt(polaroid(nextPhoto()), c.deg); c.flip = 0; } };
@@ -78,7 +79,7 @@ export function cakeStage({ caption, sfx, go, progress }) {
     sfx('pop');
     if (!lit.some(Boolean)) { doneAt = time; progress.blown = true; }
   };
-  const relight = () => { lit = CANDLES.map(() => 1); said = 0; doneAt = giftAt = null; caption(TEXT.counter(7)); sfx('sparkle'); };
+  const relight = () => { lit = CANDLES.map(() => 1); said = 0; doneAt = giftAt = null; progress.blown = false; caption(TEXT.counter(7)); sfx('sparkle'); };
 
   return {
     update(dt) {
