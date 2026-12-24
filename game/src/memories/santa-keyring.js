@@ -3,10 +3,10 @@ import { RAMP as R, PAL } from '../art/palette.js';
 import { SLOTS } from '../art/layout.js';
 import { sprite, blit, shadow, tone, halo } from './birthday/px.js';
 import { twinkle } from './birthday/fx.js';
+import { picture } from './gifts/pictures.js';
 import { smallSanta, giftBox } from './santa-keyring/santa.js';
 import { santaScene } from './santa-keyring/scene.js';
 
-const photo = [{ src: new URL('./santa-keyring/photo.jpg', import.meta.url).href, caption: '' }];
 const { diningTable, coffeeTable, corner, frontLeft, wallBed } = SLOTS;
 
 let A = null;
@@ -52,7 +52,7 @@ export default {
         blit(ctx, A.santa, this.x + 11, this.y - 6 + (Math.sin(t * 2) > 0.6 ? 1 : 0));
         twinkle(ctx, this.x + 14, this.y + 5, Math.sin(t * 2.3));
       },
-      inspect: { title: 'พวงกุญแจซานต้า POP MART', images: photo, text: 'ซานต้าหนวดขาวหน้าเศร้า ผูกโบว์สีเขียวกับเงิน', scene: santaScene, sceneLabel: 'เล่นกับซานต้า' },
+      inspect: { title: 'พวงกุญแจซานต้า POP MART', get images() { return picture('santa'); }, text: 'ซานต้าหนวดขาวหน้าเศร้า ผูกโบว์สีเขียวกับเงิน', scene: santaScene, sceneLabel: 'เล่นกับซานต้า' },
     },
     {
       id: 'santa-card', label: 'การ์ดซานต้า', x: coffeeTable.cx - 14, y: coffeeTable.baseY - 16, w: 28, h: 20, solid: false, sortY: coffeeTable.sortY,
