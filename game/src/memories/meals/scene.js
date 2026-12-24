@@ -23,14 +23,14 @@ function tableTop(kind) {
 }
 const trayMat = (w, h) => sprite(w, h, (p) => { p.rect(0, 0, w, h, '#17111c'); p.rect(1, 1, w - 2, h - 2, '#4a2c30'); p.rect(4, 4, w - 8, h - 8, '#17111c'); p.each(5, 5, w - 10, h - 10, (x, y) => (y % 3 ? '#2a1d28' : '#382834')); });
 
-/* cfg: { table, vessel: 'grill' | 'shabu' | 'mala' | null, mats, dishes: [{ kind, x, y, text, takes }],
+/* cfg: { table, vessel: 'grill' | 'shabu' | 'mala' | null, mats, dishes: [{ kind (or make, a painter), x, y, text, takes }],
           decor: [{ make, x, y }], bowls: [{ kind, garlic, x, y }], start, done } */
 export function mealScene(cfg) {
   let A = null, api = {}, time = 0, still = false, dishes, flying, cooking, bowls, hearts, turn, finished;
 
   function paint() {
     A = { table: tableTop(cfg.table), sticks: chopsticks(), restSticks: chopsticks(...(cfg.sticks || [])), vessel: cfg.vessel === 'grill' ? grill() : cfg.vessel ? pot(cfg.vessel) : null };
-    A.dishes = cfg.dishes.map((d) => DISH[d.kind]());
+    A.dishes = cfg.dishes.map((d) => (d.make || DISH[d.kind])());
     A.bowls = cfg.bowls.map((b) => eatingBowl(b.kind, b.garlic));
     const g = A.table.getContext('2d');
     for (const [x, y, w, h] of cfg.mats || []) { shadow(g, x + w / 2 + 2, y + h, w / 2, 3, PAL.shadow); g.drawImage(trayMat(w, h), x, y); }
