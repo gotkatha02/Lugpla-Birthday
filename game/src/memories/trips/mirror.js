@@ -80,7 +80,7 @@ function lampShade(g, on) {
 }
 
 /* ---- the couple, on a canvas as large as the view ---- */
-function hand(g, x, y, kind, S, flip = 1) {
+export function hand(g, x, y, kind, S, flip = 1) {
   const f = (pts, l = 0) => limb(g, pts.map(([a, b, r]) => [x + a * flip, y + b, r]), S, l);
   const crease = (a, b, c, d) => line(g, x + a * flip, y + b, x + c * flip, y + d, S[1]);
   if (kind === 'rock') { // thumb, first and little finger up

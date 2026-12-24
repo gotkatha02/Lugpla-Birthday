@@ -288,6 +288,12 @@ const OUTFITS = {
   seaHer: { top: ['#a99a63', '#cdbd7e', '#f4ecbd', '#fdf9da'], leg: ['#8d8b9e', '#b9bdc8', '#dfe3e4', '#f7f7f0'], polo: true, badge: '#e6d99e', cap: true },
   // the evening of the mirror photo: charcoal top, open navy shirt
   mirrorHer: { top: ['#1f1e27', '#2c2b35', '#4c4b56', '#62616b'], polo: true, badge: '#dbe0e2' },
+  // tulip garden: pale pink check top with white shorts
+  gardenHer: { top: ['#c98f92', '#e3b0ae', '#f8dcd6', '#fffaf4'], leg: ['#9d9cab', '#dadde0', '#eff1ec', '#fffdf6'], polo: true, badge: '#ffffff' },
+  // car days: red T-shirt; blue polo with a dark collar and a magenta one
+  redMe: { top: ['#4a0f1c', '#741626', '#b02c38', '#d64c48'], badge: '#c5343c' },
+  blueMe: { top: ['#141c5c', '#1c2a86', '#2f4cc8', '#22222d'], badge: '#6484ea' },
+  pinkHer: { top: ['#5a1244', '#84195c', '#b83080', '#e276ae'], polo: true, badge: '#fff0f4' },
 };
 
 export function drawCharacter(ctx, who, dir, frame = 0, x = 0, y = 0, t = 0, outfit = null) {
