@@ -4,7 +4,7 @@ import { makeCanvas, bayer, rng } from '../../art/draw.js';
 import { R, P, line, ellipse } from '../christmas/px.js';
 import { fill, blob, limb, figure, sparks, wink, hitTest, brackets } from './paint.js';
 
-const HOR = 100; // horizon
+export const HOR = 100; // horizon
 const ROCK = ['#241f2b', '#3a323c', '#554a4e', '#746560', '#978476', '#b9a48c'];
 const POST = ['#17121c', '#241c27', '#372a34', '#4d3b41', '#675156'];
 const ROPE = ['#8e7768', '#b9a28c', '#dcc9ae', '#f5e8d0'];
@@ -59,7 +59,7 @@ function paintView(g, p) {
   for (let x = 380; x < 398; x += 3) R(g, x, HOR - 3, 1, 2, p.land[1]);
 }
 
-function rock(g, pts, seed, sun = 0) {
+export function rock(g, pts, seed, sun = 0) {
   const r = rng(seed), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
   // Broken faces, long along the tilt of the stone, with cracks where two faces meet.
@@ -73,24 +73,24 @@ function rock(g, pts, seed, sun = 0) {
   }, 0.6);
 }
 
-function ropeWrap(g, x, y, w, turns) {
+export function ropeWrap(g, x, y, w, turns) {
   for (let i = 0; i < turns; i++) {
     R(g, x - 1, y + i * 3, w + 2, 3, ROPE[1]); R(g, x - 1, y + i * 3, w + 2, 1, ROPE[3]); R(g, x - 1, y + i * 3 + 2, w + 2, 1, ROPE[0]);
     for (let j = 0; j < w + 2; j += 3) P(g, x - 1 + j, y + i * 3 + 1, ROPE[2]);
   }
 }
-function rope(g, x0, y0, x1, y1, sag) {
+export function rope(g, x0, y0, x1, y1, sag) {
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5);
   for (let i = 0; i <= n; i++) {
     const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * sag;
     R(g, x, y + 2, 2, 1, ROPE[0]); R(g, x, y, 2, 2, i % 5 < 2 ? ROPE[1] : ROPE[3]);
   }
 }
-function post(g, x, y, w, h) {
+export function post(g, x, y, w, h) {
   fill(g, [[x, y + 2], [x + 2, y], [x + w - 2, y], [x + w, y + 2], [x + w, y + h], [x, y + h]], POST, (a, b, u) => 0.85 - u * 0.75 + (((a * 7 + (b >> 3) * 5) % 11) < 2 ? -0.15 : 0), 0.4);
   R(g, x + 1, y, w - 3, 1, POST[4]);
 }
-function beam(g, x0, y0, x1, y1, th) {
+export function beam(g, x0, y0, x1, y1, th) {
   for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
     const y = Math.round(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
     R(g, x, y - 1, 1, th + 2, POST[0]); R(g, x, y, 1, th, POST[2]); R(g, x, y, 1, 1, (x * 5) % 17 < 12 ? POST[4] : POST[3]); if ((x * 3) % 13 < 7) P(g, x, y + 3, POST[1]);
@@ -186,7 +186,7 @@ function bakeAll() {
 }
 export const preload = bakeAll;
 
-const RIPPLES = (() => { const r = rng(17); return Array.from({ length: 210 }, () => { const k = r() ** 1.5; return { x: r() * 520, y: HOR + 3 + k * 142, w: 3 + k * 15 + r() * 5, p: r() * 6.3, v: 1 + k * 4 }; }); })();
+export const RIPPLES = (() => { const r = rng(17); return Array.from({ length: 210 }, () => { const k = r() ** 1.5; return { x: r() * 520, y: HOR + 3 + k * 142, w: 3 + k * 15 + r() * 5, p: r() * 6.3, v: 1 + k * 4 }; }); })();
 const FOAM = [[14, 160, 26], [84, 154, 25], [386, 149, 28], [440, 150, 22]];
 const SPOTS = { me: [152, 118, 50, 134], her: [206, 122, 54, 130], boat: [118, 86, 34, 18], sky: [150, 8, 320, 62], rock: [350, 120, 66, 34], fish: [262, 126, 74, 40], gull: [34, 34, 64, 32] };
 const ORDER = ['her', 'me', 'sky', 'boat', 'gull', 'fish', 'rock'];
@@ -213,7 +213,7 @@ function press(id) {
   api?.caption?.(cap);
 }
 
-function gull(g, x, y, flap, c) {
+export function gull(g, x, y, flap, c) {
   x = Math.round(x); y = Math.round(y);
   const k = Math.round(flap * 2);
   line(g, x - 5, y - k, x - 2, y - 1, c); line(g, x - 2, y - 1, x, y, c); line(g, x, y, x + 2, y - 1, c); line(g, x + 2, y - 1, x + 5, y - k, c);

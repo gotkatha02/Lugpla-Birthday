@@ -1,5 +1,5 @@
 // Shaded pixel shapes for the two trip scenes: a shape is filled with a dithered ramp, dark to light.
-import { bayer, makeCanvas, outline } from '../../art/draw.js';
+import { bayer, hex, makeCanvas, outline } from '../../art/draw.js';
 import { heart, art, C } from '../christmas/px.js';
 
 /** Closed smooth curve through the points. */
@@ -105,4 +105,25 @@ export function shrink(w, h, paint, step = 26) {
   for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] = Math.round((128 + (d[i + k] - 128) * 1.14) / step) * step;
   g.putImageData(im, 0, 0);
   return c;
+}
+
+/** Multiply layer: a base mood plus pools of light [x, y, radius, colour], in dithered steps. */
+export function lightLayer(base, pools) {
+  const [c, g] = makeCanvas(480, 270), im = g.createImageData(480, 270), b = hex(base), P = pools.map(([x, y, r, k]) => [x, y, r, hex(k)]), STEP = 12;
+  for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) {
+    const v = [...b], o = (y * 480 + x) * 4;
+    for (const [px, py, r, k] of P) { const d = Math.hypot(x - px, (y - py) * 1.25) / r; if (d < 1) { const f = (1 - d) * (1 - d) * (1 + 2 * d) * 1.25; for (let i = 0; i < 3; i++) v[i] += k[i] * f; } }
+    for (let i = 0; i < 3; i++) im.data[o + i] = Math.min(255, Math.floor(Math.min(255, v[i]) / STEP + bayer(x, y)) * STEP);
+    im.data[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
+/** The calendar page that hangs in every place. */
+export function calendarPage(g, x, y, day) {
+  const r = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
+  r('#2e2036', 0, 0, 24, 30); r('#fffaf0', 1, 1, 22, 28); r('#d64c48', 1, 1, 22, 7); r('#ef7a62', 1, 1, 22, 1); r('#fffaf0', 10, 3, 1, 2); r('#fffaf0', 12, 3, 1, 2); r('#fffaf0', 10, 4, 3, 1); r('#fffaf0', 11, 5, 1, 1);
+  for (let i = 1; i <= 30; i++) { const a = 3 + ((i - 1) % 7) * 3 - (i > 28 ? 0 : 0), b = 10 + Math.floor((i - 1) / 7) * 4; r(i === day ? '#d64c48' : '#9aa0b0', a, b, 2, 2); }
+  r('#d6c0b0', 1, 28, 22, 1);
 }

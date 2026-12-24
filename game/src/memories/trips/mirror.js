@@ -4,9 +4,9 @@ import { makeCanvas, rng, bayer } from '../../art/draw.js';
 import { R, P, line, ellipse, poly, heart, art } from '../christmas/px.js';
 import { fill, smooth, blob, limb, figure, sparks, wink, hitTest, brackets } from './paint.js';
 
-const NAVY = ['#142236', '#1a2d45', '#223a55', '#2b4865', '#355775', '#456b88'];
-const OAK = ['#8a6248', '#ad8160', '#cda27a', '#e2bf97', '#f2d9b6'];
-const ORANGE = ['#7a3420', '#a84a24', '#cf642c', '#e67f3e', '#f29b5c'];
+export const NAVY = ['#142236', '#1a2d45', '#223a55', '#2b4865', '#355775', '#456b88'];
+export const OAK = ['#8a6248', '#ad8160', '#cda27a', '#e2bf97', '#f2d9b6'];
+export const ORANGE = ['#7a3420', '#a84a24', '#cf642c', '#e67f3e', '#f29b5c'];
 const SHIRT = ['#121a30', '#1b2745', '#26365a', '#34486f', '#4a6087'];
 const TEE = ['#a29a9f', '#c6bfbe', '#e2dcd6', '#f3efe7', '#fffaf0'];
 const TANK = ['#1f1e27', '#2c2b35', '#3b3a45', '#4c4b56', '#62616b'];
@@ -281,5 +281,12 @@ export function mirrorPicture() {
   bakeAll();
   const [c, g] = makeCanvas(480, 270);
   g.drawImage(A.room, 0, 0); g.drawImage(A.rock[0], 0, 0);
+  return c;
+}
+
+/** The line-drawn city as a picture, for the wall of the walkable room. */
+export function cityPicture() {
+  const [c, g] = makeCanvas(182, 122);
+  CITY.forEach((o, i) => { if (o.solid) poly(g, o.solid.map(([x, y]) => [x + 2, y - 20]), '#25425d'); else line(g, o[0] + 2, o[1] - 20, o[2] + 2, o[3] - 20, i % 5 ? '#a9bfd2' : '#e6eef2'); });
   return c;
 }
