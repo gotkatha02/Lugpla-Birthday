@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1430">
+<title>บ้านความทรงจำของเรา</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-theme="home">
+<main id="stage">
+  <div id="view">
+    <canvas id="screen" aria-label="บ้านความทรงจำ แตะพื้นเพื่อเดิน แตะของเพื่อเปิดดู"></canvas>
+    <div id="prompt" hidden></div>
+    <button id="scene-close" class="pbtn" aria-label="ปิด" hidden></button>
+  </div>
+  <p id="caption" aria-live="polite" hidden></p>
+  <div id="pad" hidden>
+    <div id="stick" aria-hidden="true"><i id="knob"></i></div>
+    <button id="act" class="pbtn">ดู</button>
+  </div>
+</main>
+
+<nav id="hud" hidden>
+  <button id="btn-cal" class="pbtn"><i class="ic" data-icon="calendar"></i><span id="date-label"></span></button>
+  <button id="btn-home" class="pbtn" aria-label="กลับบ้าน" title="กลับบ้าน (H)" hidden><i class="ic" data-icon="home"></i></button>
+  <span class="grow"></span>
+  <button id="btn-swap" class="pbtn" aria-label="สลับตัวละคร" title="สลับตัวละคร (Q)"><i class="ic" data-icon="swap"></i></button>
+  <button id="btn-snd" class="pbtn" aria-label="เปิดหรือปิดเสียง" title="เสียง (M)"><i class="ic" data-icon="sound"></i></button>
+</nav>
+
+<section id="title">
+  <h1>บ้านความทรงจำ<br>ของเรา</h1>
+  <button id="start" class="pbtn big" disabled>กำลังจัดบ้าน…</button>
+  <p id="how"></p>
+</section>
+
+<div id="warp" hidden aria-live="assertive"><div class="leaf"><b id="warp-month"></b><strong id="warp-day"></strong><span id="warp-year"></span></div><p id="warp-title"></p></div>
+
+<div id="panel" class="modal" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+  <article class="card">
+    <header><h2 id="panel-title"></h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
+    <div class="body">
+      <figure id="photo" hidden>
+        <img id="photo-img" alt="">
+        <figcaption id="photo-cap"></figcaption>
+        <div class="nav"><button id="prev" class="pbtn" aria-label="รูปก่อนหน้า">◀</button><span id="count"></span><button id="next" class="pbtn" aria-label="รูปถัดไป">▶</button></div>
+      </figure>
+      <div id="panel-text"></div>
+    </div>
+    <button id="panel-scene" class="pbtn big" hidden></button>
+  </article>
+</div>
+
+<div id="calendar" class="modal" role="dialog" aria-modal="true" aria-label="ปฏิทินความทรงจำ" hidden>
+  <article class="card cal">
+    <header><h2>ปฏิทินความทรงจำ</h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
+    <div class="nav"><button id="cal-prev" class="pbtn" aria-label="ปีก่อนหน้า">◀</button><b id="cal-year"></b><button id="cal-next" class="pbtn" aria-label="ปีถัดไป">▶</button></div>
+    <div id="cal-months" class="months"></div>
+    <b id="cal-month"></b>
+    <div id="cal-grid"></div>
+    <div id="cal-list"></div>
+  </article>
+</div>
+
+<div id="places" class="modal" role="dialog" aria-modal="true" aria-label="ไปที่ไหนกันดี" hidden>
+  <article class="card cal list">
+    <header><h2>ไปที่ไหนกันดี</h2><button class="pbtn x" data-close aria-label="ปิด"></button></header>
+    <div id="places-months" class="months" hidden></div>
+    <div id="places-list"></div>
+  </article>
+</div>
+
+<div id="toast" role="status" hidden></div>
+<script type="module" src="./src/core/main.js"></script>
+</body>
+</html>
