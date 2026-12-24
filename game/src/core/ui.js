@@ -81,7 +81,7 @@ function renderCalendar() {
   // Every memory stays one tap away, whichever month is showing.
   $('cal-list').replaceChildren(...memories.map((x) => {
     const b = make('button', `pbtn${x === current ? ' now' : ''}`, ''), t = make('span', '', x.title);
-    t.append(make('small', '', dateParts(x.date).short + (x === current ? ' · อยู่วันนี้' : '')));
+    t.append(make('small', '', dateParts(x.date).short + (x === current ? ' · อยู่ที่นี่' : '')));
     b.append(t); b.onclick = () => choose(x); return b;
   }));
 }
