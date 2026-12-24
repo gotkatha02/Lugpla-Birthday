@@ -1,5 +1,6 @@
 // Christmas 2026.
 import { scene } from './christmas/scene.js';
+import { unwrapScene, drawRibbonBox } from './christmas/unwrap.js';
 import { factoryLayers } from './christmas/factory.js';
 import { drawMiniGift, drawBigTree, drawPresents, drawStockings, drawFlags, drawTrain, drawLetter, drawCocoa } from './christmas/room.js';
 
@@ -19,6 +20,11 @@ export default {
       inspect: { scene },
     },
     {
+      id: 'gift-airpods', label: 'ของขวัญจากแฟน', x: 298, y: 190, w: 38, h: 46, solid: true, collider: { x: 300, y: 224, w: 34, h: 12 },
+      draw(ctx, t) { drawRibbonBox(ctx, this.x, this.y, t); },
+      inspect: { scene: unwrapScene },
+    },
+    {
       id: 'xmas-letter', label: 'จดหมายคริสต์มาส', x: 236, y: 130, w: 24, h: 16, sortY: 161, solid: false,
       draw(ctx, t) { drawLetter(ctx, this.x, this.y, t); },
       // PLACEHOLDER: waiting for got's own words.
@@ -32,7 +38,7 @@ export default {
     {
       id: 'xmas-presents', label: 'กล่องของขวัญใต้ต้น', x: 311, y: 112, w: 54, h: 20, solid: true, collider: { x: 311, y: 122, w: 54, h: 10 },
       draw(ctx) { drawPresents(ctx, this.x, this.y); },
-      inspect: { title: 'กล่องของขวัญใต้ต้น', text: 'กองนี้ห่อไว้สวยๆ ส่วนของขวัญชิ้นจริงวางอยู่บนโต๊ะกินข้าว ลองไปกดดูสิ' },
+      inspect: { title: 'กล่องของขวัญใต้ต้น', text: 'กองนี้ห่อไว้สวยๆ ส่วนของขวัญที่เราให้กันวางอยู่ที่โต๊ะกินข้าวกับบนเก้าอี้ข้างๆ ลองไปกดดูสิ' },
     },
     {
       id: 'xmas-stockings', label: 'ถุงเท้าคู่', x: 376, y: 14, w: 58, h: 40, solid: false, sortY: 0,
