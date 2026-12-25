@@ -24,3 +24,9 @@ Bake still scenery into an offscreen canvas once, in `preload()` or on first dra
 ## Several memories on one date
 
 Two memories may share a `date`, for example gifts at home and a dinner in a restaurant (`valentine.js` and `meal-0214.js`). Tapping that day in the calendar asks which one to visit, and the way home from the place leads to the house room of the same date. An object with `goto: '<memory id>'` instead of `inspect` warps straight to that memory.
+
+## Bigger than one screen: the village
+
+`src/village/index.js` is a place without a date, reached from the front door. It has the same shape plus `height` (the camera then follows both ways), `CATS: [{ x, y, r }]` (where strays roam) and bounds (`x, y, w, h`) on each of `PROPS`, so only what is on screen is drawn. `draw` and `drawForeground` get a third argument, `view: { x, y, w, h }`: the canvas holds only that 480x270 part, already translated to world coordinates. An object with `places: true` opens the list of outside places.
+
+The cats are in `src/cats/index.js`; `src/core/pets.js` moves them and remembers which ones live with us.
