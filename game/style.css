@@ -36,6 +36,11 @@ body:not(.wide) #scene-close{top:-60px}
 
 #hud{position:fixed;z-index:3;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);display:flex;gap:6px;padding:8px;pointer-events:none}
 #hud .pbtn{pointer-events:auto}
+/* a memory's film: top centre, or on its own row above the room on upright phones */
+#btn-film{position:absolute;top:8px;left:50%;translate:-50% 0;white-space:nowrap;min-height:44px;padding:4px 16px;font-size:1rem;animation:nudge 1.6s steps(2,jump-none) infinite}
+body:not(.wide) #btn-film{top:72px}
+@keyframes nudge{50%{filter:brightness(1.18)}}
+@media (prefers-reduced-motion:reduce){#btn-film{animation:none}}
 .grow{flex:1}
 #prompt{position:absolute;left:0;top:0;pointer-events:none;background:var(--paper);font-weight:700;font-size:14px;line-height:1.5;padding:1px 10px;white-space:nowrap;
   box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}

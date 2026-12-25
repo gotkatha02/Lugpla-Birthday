@@ -10,6 +10,7 @@ const memory = {
   date: '2026-12-25',
   title: 'คริสต์มาสของเรา',
   theme: 'christmas',
+  film: { label: 'ดูฉากให้ของขวัญ', scene: givingScene },
   preload() { factoryLayers(); },
   drawBack(ctx) { drawFlags(ctx, 15, 24); },
   drawFront() {},
@@ -28,7 +29,7 @@ const memory = {
     {
       id: 'xmas-globe', label: 'ลูกแก้วหิมะ', x: 239, y: 126, w: 18, h: 20, sortY: 161, solid: false,
       draw(ctx, t) { drawGlobe(ctx, this.x, this.y, t); },
-      inspect: { title: 'ลูกแก้วหิมะ', text: 'ข้างในมีเราสองคนตัวเล็กๆ ยืนอยู่หน้าต้นคริสต์มาส ลองเขย่าดูสิ', scene: givingScene, sceneLabel: 'เขย่าลูกแก้ว' },
+      inspect: { scene: givingScene },
     },
     // got's Christmas letter goes here once they send the words (drawLetter in christmas/room.js paints it).
     {

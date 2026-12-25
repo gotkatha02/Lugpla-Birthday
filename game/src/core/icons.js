@@ -6,6 +6,7 @@ const MAPS = {
   swap: ['............', '...bb.......', '..bbb.......', '.bbbbbbbbb..', '.bbbbbbbbb..', '..bbb.......', '...bb..rr...', '.......rrr..', '..rrrrrrrrr.', '..rrrrrrrrr.', '.......rrr..', '.......rr...'],
   sound: ['.....k......', '....kk...k..', '...kkk....k.', 'kkkkkk.k..k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk..k.k.', 'kkkkkk.k..k.', '...kkk....k.', '....kk...k..', '.....k......'],
   mute: ['.....k......', '....kk......', '...kkk......', 'kkkkkk.r...r', 'kkkkkk..r.r.', 'kkkkkk...r..', 'kkkkkk...r..', 'kkkkkk..r.r.', 'kkkkkk.r...r', '...kkk......', '....kk......', '.....k......'],
+  play: ['............', '..ww........', '..wwww......', '..wwwwww....', '..wwwwwwww..', '..wwwwwwwww.', '..wwwwwwwww.', '..wwwwwwww..', '..wwwwww....', '..wwww......', '..ww........', '............'],
   x: ['............', '.kk......kk.', '.kkk....kkk.', '..kkk..kkk..', '...kkkkkk...', '....kkkk....', '....kkkk....', '...kkkkkk...', '..kkk..kkk..', '.kkk....kkk.', '.kk......kk.', '............'],
 };
 export function icon(name) {
