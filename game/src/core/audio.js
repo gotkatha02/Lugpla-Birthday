@@ -40,6 +40,9 @@ const SONGS = {
     bass: arp(['A2,E3,C4', 'A2,D#3,C4', 'A2,E3,C4', 'A2,F3,C4', 'A2,E3,C4', 'A2,D#3,C4', 'F2,C3,A3', 'E2,B2,G#3', 'D3,A3,F4', 'D3,A3,F4', 'E2,B2,G#3', 'E2,B2,G#3', 'F2,C3,A3', 'E2,B2,G#3', 'A2,E3,C4', 'A2,E3,C4']) },
   heroes: { bpm: 126, lead: parse('D5:3 A4 D5:2 F5:2 E5:3 C5 E5:4 F5:3 D5 F5:2 A5:2 G5:6 -:2 A5:3 F5 A5:2 C6:2 Bb5:3 G5 Bb5:4 A5:2 G5:2 F5:2 E5:2 D5:6 -:2'),
     bass: arp(['D3,A3,D3', 'D3,A3,F3', 'C3,G3,C3', 'C3,G3,E3', 'Bb2,F3,D3', 'Bb2,F3,D3', 'C3,G3,E3', 'C3,G3,E3', 'F2,C3,A2', 'F2,C3,A2', 'G2,D3,Bb2', 'G2,D3,Bb2', 'A2,E3,C#3', 'A2,E3,C#3', 'D3,A3,F3', 'D3,A3,D3']) },
+  // "Auld Lang Syne", traditional, for the New Year fireworks
+  newyear: { bpm: 104, lead: parse('G4:2 C5:3 C5 C5:2 E5:2 D5:3 C5 D5:2 E5:2 C5:3 C5 E5:2 G5:2 A5:6 A5:2 G5:3 E5 E5:2 C5:2 D5:3 C5 D5:2 E5:2 C5:3 A4 A4:2 G4:2 C5:6 A5:2 G5:3 E5 E5:2 C5:2 D5:3 C5 D5:2 A5:2 G5:3 E5 E5:2 G5:2 A5:6 A5:2 G5:3 E5 E5:2 C5:2 D5:3 C5 D5:2 E5:2 C5:3 A4 A4:2 G4:2 C5:6'),
+    bass: [null, null, ...arp(['C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'F2,C3,A3', 'F2,C3,A3', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'G2,D3,B3', 'F2,C3,A3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'G2,D3,B3', 'C3,G3,E4', 'C3,G3,E4', 'F2,C3,A3', 'F2,C3,A3', 'C3,G3,E4', 'C3,G3,E4', 'G2,D3,B3', 'G2,D3,B3', 'F2,C3,A3', 'G2,D3,B3', 'C3,G3,E4']), null, null] },
   // "We Wish You a Merry Christmas", traditional, for the music box in the Christmas memory
   musicbox: { bpm: 150, soft: true, bass: [], lead: parse('D5:2 G5:2 G5 A5 G5 F#5 E5:2 E5:2 E5:2 A5:2 A5 B5 A5 G5 F#5:2 D5:2 D5:2 B5:2 B5 C6 B5 A5 G5:2 E5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 D5:2 G5:2 G5:2 G5:2 F#5:4 F#5:2 G5:2 F#5:2 E5:2 D5:4 A5:2 B5:2 A5:2 G5:2 D6:2 D5:2 D5 D5 E5:2 A5:2 F#5:2 G5:4 -:4') },
 };
@@ -84,6 +87,25 @@ export function setMusic(name) { const n = SONGS[name] ? name : 'home'; if (n !=
 export function duck(on) { ducked = on; if (ac) musicBus.gain.linearRampToValueAtTime(on ? 0.35 : 0.8, ac.currentTime + 0.3); }
 export function toggleMute() { muted = !muted; store.set(muted ? '1' : '0'); if (ac) master.gain.value = muted ? 0 : 0.9; return muted; }
 
+// Noise for bangs and rain, made once.
+let hiss = null;
+const noise = () => { if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const n = ac.createBufferSource(); n.buffer = hiss; n.loop = true; return n; };
+function bang() {
+  const at = ac.currentTime, n = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), far = 0.7 + Math.random() * 0.6;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(1500 * far, at); f.frequency.exponentialRampToValueAtTime(140, at + 0.7);
+  g.gain.setValueAtTime(0.2, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.9);
+  n.connect(f).connect(g).connect(master); n.start(at, Math.random()); n.stop(at + 0.95);
+  tone('sine', 110 * far, at, 0.35, 0.2, master, 42);
+}
+let rainGain = null;
+/** Sound of rain, 0 (none) to 1; safe to call every frame. */
+export function setRain(k) {
+  if (!ac || (!rainGain && !k)) return;
+  if (!rainGain) { const n = noise(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.4; rainGain = ac.createGain(); rainGain.gain.value = 0; rainGain.level = 0; n.connect(f).connect(rainGain).connect(master); n.start(); }
+  if (Math.abs(rainGain.level - k) < 0.02 && !(k === 0 && rainGain.level)) return;
+  rainGain.level = k; rainGain.gain.setTargetAtTime(k * 0.07, ac.currentTime, 0.4);
+}
+
 const run = (notes, gap, type, vol) => notes.forEach((n, i) => tone(type, freq(n), ac.currentTime + i * gap, gap * 2.2, vol));
 const FX = {
   step: () => tone('triangle', 150, ac.currentTime, 0.05, 0.05, master, 90),
@@ -94,6 +116,9 @@ const FX = {
   meow: () => { tone('triangle', 620, ac.currentTime, 0.16, 0.12, master, 980); tone('triangle', 960, ac.currentTime + 0.13, 0.3, 0.12, master, 520); },
   sparkle: () => run(['E6', 'G6', 'B6', 'E7'], 0.06, 'triangle', 0.09),
   warp: () => { tone('sawtooth', 110, ac.currentTime, 0.9, 0.05, master, 1200); run(['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], 0.11, 'triangle', 0.09); },
+  tick: () => tone('square', 880, ac.currentTime, 0.12, 0.07),
+  whistle: () => tone('sine', 500, ac.currentTime, 0.75, 0.025, master, 1500),
+  boom: bang,
   bells: () => run(['G6', 'C7', 'G6', 'C7', 'E7', 'C7'], 0.13, 'sine', 0.11),
   win: () => run(['G5', 'C6', 'E6', 'G6', 'E6', 'G6'], 0.09, 'square', 0.06),
 };

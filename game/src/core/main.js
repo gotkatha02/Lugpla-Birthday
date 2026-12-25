@@ -28,6 +28,7 @@ let memory, room = house, roomW = W, roomH = H, homeMemory, objects, focus = nul
 const theme = () => memory.theme || 'home';
 
 function setMemory(m) {
+  room.leave?.();
   memory = m; room = m.place || house; roomW = room.width || W; roomH = room.height || H;
   // The way home leads to the same day's room when there is one, otherwise to the last room visited.
   if (m !== village) homeMemory = m.place ? memories.find((x) => !x.place && x.date === m.date) || homeMemory : m;
@@ -99,7 +100,7 @@ function safely(key, fn) {
   try { fn(); } catch (e) { if (!failed.has(key)) { failed.add(key); console.error('draw failed:', key, e); } }
   g.restore();
 }
-function person(c) { characters.drawCharacter(g, c.who, c.dir, frameOf(c), Math.round(c.x), Math.round(c.y), time, memory.outfit?.[c.who]); }
+function person(c) { characters.drawCharacter(g, c.who, c.dir, frameOf(c), Math.round(c.x), Math.round(c.y), time, memory.outfit?.[c.who]); room.drawOver?.(g, c); }
 
 function drawWorld() {
   const th = theme(), view = { x: Math.round(cam.x), y: Math.round(cam.y), w: W, h: H };
@@ -295,6 +296,15 @@ $('btn-swap').onclick = () => { if (!busy()) swap(); };
 $('btn-snd').onclick = mute;
 $('scene-close').onclick = () => { if (scene) leaveScene(); };
 
+/* ---- New Year's Eve: a word five minutes before, and nobody in the village misses midnight ---- */
+let told = false, called = false;
+function newYear() {
+  const ny = village?.newYear, left = ny && started && !scene && !warp ? ny.left() : Infinity;
+  if (left > 300) return;
+  if (!told) { told = true; ui.toast(memory === village ? 'อีกไม่ถึง 5 นาทีจะปีใหม่แล้ว' : 'ใกล้ปีใหม่แล้ว ออกไปดูพลุที่หมู่บ้านกัน'); }
+  if (left < 30 && !called && memory === village && !ui.modalOpen()) { called = true; world.stop(); enterScene(ny.scene()); }
+}
+
 /* ---- loop ---- */
 function update(dt) {
   if (scene) {
@@ -303,6 +313,7 @@ function update(dt) {
     return;
   }
   if (warp) updateWarp(dt);
+  newYear();
   let ax = 0, ay = 0;
   if (!busy()) {
     for (const k of keys) { ax += DIRS[k][0]; ay += DIRS[k][1]; }

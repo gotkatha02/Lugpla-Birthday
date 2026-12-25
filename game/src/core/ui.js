@@ -42,9 +42,18 @@ let sx = null;
 $('photo-img').addEventListener('pointerdown', (e) => { sx = e.clientX; });
 $('photo-img').addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 35) turn(e.clientX < sx ? 1 : -1); sx = null; });
 
+// A row of buttons where one is chosen: { label, options: [{ name, on(), pick() }] }.
+function choiceRow({ label, options }) {
+  const row = Object.assign(document.createElement('div'), { className: 'choice' });
+  row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
+  const buttons = options.map((o) => Object.assign(document.createElement('button'), { textContent: o.name, onclick() { o.pick(); mark(); sfx('blip'); } }));
+  const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-pressed', options[i].on()));
+  mark(); row.append(Object.assign(document.createElement('b'), { textContent: label }), ...buttons); return row;
+}
 export function openPanel(info, onScene) {
   $('panel-title').textContent = info.title || '';
   $('panel-text').replaceChildren(...(info.text ? [].concat(info.text) : []).map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+  $('panel-text').append(...(info.choices || []).map(choiceRow));
   images = (info.images || []).map((i) => (typeof i === 'string' ? { src: i } : i));
   $('photo').hidden = !images.length;
   $('photo').querySelector('.nav').hidden = images.length < 2;
