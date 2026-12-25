@@ -78,7 +78,7 @@ function round(ctx, x, y, w, h, r, col) {
 }
 
 // case: (cx, top) with the lid opened by o, buds lifted by b
-function chargingCase(ctx, cx, top, o, b, t, play) {
+export function chargingCase(ctx, cx, top, o, b, t, play) {
   const x = cx - 36, seam = top + 19;
   if (o > 0) { // lid tipped back, its hollow inside showing
     const h = Math.round(21 + o * 5), y = Math.round(seam - 1 - h * (0.35 + 0.65 * o));
@@ -154,6 +154,20 @@ function ribbon(ctx, u, t) {
   }
 }
 
+/** The present on the table; untie, open and flip run 0 to 1, one after the other. */
+export function drawUnwrap(ctx, t, { untie = 0, open = 0, flip = 0, play = false }) {
+  drawBackdrop(ctx, t);
+  ctx.globalAlpha = 0.35; ellipse(ctx, 240, 234, 74, 6, C.r0); ctx.globalAlpha = 1;
+  if (open > 0) {
+    tray(ctx);
+    const rise = ease((open - 0.45) / 0.55) * 32;
+    chargingCase(ctx, 240, Math.round(172 - rise + (flip > 0 ? Math.sin(t * 1.5) : 0)), ease(flip / 0.4), ease((flip - 0.4) / 0.6), t, play);
+    trayFront(ctx);
+  }
+  if (open < 1) boxFront(ctx, -Math.round(ease(open) * 250));
+  ribbon(ctx, open > 0 ? 1 : untie, t);
+}
+
 /* ---- the scene ---- */
 const SAY = [
   'ของขวัญคริสต์มาสจากแฟน แตะเพื่อแก้โบว์',
@@ -189,18 +203,8 @@ export const unwrapScene = {
   },
   draw(ctx) {
     const { t, step, p } = st;
-    drawBackdrop(ctx, t);
-    ctx.globalAlpha = 0.35; ellipse(ctx, 240, 234, 74, 6, C.r0); ctx.globalAlpha = 1;
     const at = (n) => (step > n ? 1 : step === n ? p : 0);
-    const untie = at(1), open = at(2), flip = at(3);
-    if (open > 0) {
-      tray(ctx);
-      const rise = ease((open - 0.45) / 0.55) * 32;
-      chargingCase(ctx, 240, Math.round(172 - rise + (step > 2 ? Math.sin(t * 1.5) : 0)), ease(flip / 0.4), ease((flip - 0.4) / 0.6), t, st.tune);
-      trayFront(ctx);
-    }
-    if (open < 1) boxFront(ctx, -Math.round(ease(open) * 250));
-    if (open === 0) ribbon(ctx, untie, t); else ribbon(ctx, 1, t);
+    drawUnwrap(ctx, t, { untie: at(1), open: at(2), flip: at(3), play: st.tune });
     if (step === 0 && t % 2.4 < 0.5) { const n = t % 2.4 > 0.12 && t % 2.4 < 0.38 ? 3 : 1; R(ctx, 240 - n + 40, 160, n * 2 + 1, 1, C.y3); R(ctx, 280, 160 - n, 1, n * 2 + 1, C.y3); }
     for (const n of st.notes) {
       const x = Math.round(n.x + Math.sin(n.life * 4) * 3), y = Math.round(n.y);
