@@ -30,6 +30,7 @@ function setMemory(m) {
   if (buf.width !== roomW) { buf.width = roomW; g.imageSmoothingEnabled = false; }
   cam = camTarget();
   $('btn-home').hidden = !m.place;
+  $('btn-film').hidden = !m.film; $('btn-film').lastElementChild.textContent = m.film?.label || '';
   document.body.dataset.theme = theme();
   $('date-label').textContent = ui.dateParts(m.date).short;
   audio.setMusic(m.music || theme());
@@ -258,6 +259,7 @@ const mute = () => { document.querySelector('#btn-snd .ic').style.backgroundImag
 $('act').onclick = () => { if (!busy()) act(); };
 $('btn-cal').onclick = () => { if (!busy()) openCalendar(); };
 $('btn-home').onclick = () => { if (!busy()) goHome(); };
+$('btn-film').onclick = () => { if (!busy()) { world.stop(); enterScene(memory.film.scene); } };
 $('btn-swap').onclick = () => { if (!busy()) swap(); };
 $('btn-snd').onclick = mute;
 $('scene-close').onclick = () => { if (scene) leaveScene(); };

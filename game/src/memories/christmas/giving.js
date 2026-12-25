@@ -1,5 +1,5 @@
 // The cutscene: they give each other their Christmas presents. It starts from the snow globe
-// No words, on request.
+// or the button at the top of the room. No words, on request.
 import * as house from '../../art/house.js';
 import { drawCharacter } from '../../art/characters.js';
 import { PAL } from '../../art/palette.js';
