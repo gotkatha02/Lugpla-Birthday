@@ -1,10 +1,11 @@
 // Christmas 2026.
 import { scene } from './christmas/scene.js';
 import { unwrapScene, drawRibbonBox } from './christmas/unwrap.js';
+import { givingScene, drawGlobe } from './christmas/giving.js';
 import { factoryLayers } from './christmas/factory.js';
 import { drawMiniGift, drawBigTree, drawPresents, drawStockings, drawFlags, drawTrain, drawCocoa } from './christmas/room.js';
 
-export default {
+const memory = {
   id: 'christmas',
   date: '2026-12-25',
   title: 'คริสต์มาสของเรา',
@@ -23,6 +24,11 @@ export default {
       id: 'gift-airpods', label: 'ของขวัญจากแฟน', x: 298, y: 190, w: 38, h: 46, solid: true, collider: { x: 300, y: 224, w: 34, h: 12 },
       draw(ctx, t) { drawRibbonBox(ctx, this.x, this.y, t); },
       inspect: { scene: unwrapScene },
+    },
+    {
+      id: 'xmas-globe', label: 'ลูกแก้วหิมะ', x: 239, y: 126, w: 18, h: 20, sortY: 161, solid: false,
+      draw(ctx, t) { drawGlobe(ctx, this.x, this.y, t); },
+      inspect: { title: 'ลูกแก้วหิมะ', text: 'ข้างในมีเราสองคนตัวเล็กๆ ยืนอยู่หน้าต้นคริสต์มาส ลองเขย่าดูสิ', scene: givingScene, sceneLabel: 'เขย่าลูกแก้ว' },
     },
     // got's Christmas letter goes here once they send the words (drawLetter in christmas/room.js paints it).
     {
@@ -52,3 +58,5 @@ export default {
     },
   ],
 };
+givingScene.room = memory; // the cutscene plays in this same room
+export default memory;
