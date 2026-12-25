@@ -1,4 +1,5 @@
-// The cutscene: they give each other their Christmas presents. It starts from the snow globe.
+// The cutscene: they give each other their Christmas presents. It starts from the snow globe
+// No words, on request.
 import * as house from '../../art/house.js';
 import { drawCharacter } from '../../art/characters.js';
 import { PAL } from '../../art/palette.js';
@@ -249,18 +250,18 @@ function notes(ctx, s) {
 /* ---- the film ---- */
 // cue: [seconds, sound]. bars: black bars as in a film.
 const SHOTS = [
-  { len: 3.2, say: 'เขย่าลูกแก้ว แล้วย้อนไปดูตอนให้ของขวัญกัน', draw: globeShot, cue: [[0.4, 'bells']] },
-  { len: 4.2, say: 'ผมถือกล่องของขวัญมาให้แฟน', draw: walkIn, bars: true, cue: [[0.4, 'step'], [0.8, 'step'], [1.2, 'step'], [1.6, 'step'], [2, 'step'], [2.4, 'step'], [2.9, 'pop']] },
-  { len: 4, say: 'แฟนรับไป แล้วลองเขย่าดู', draw: handOver, bars: true, cue: [[0.7, 'blip'], [1.7, 'sparkle']] },
-  { len: 3.2, say: 'ข้างในมีอะไรนะ', draw: opening, cue: [[0.6, 'step'], [1.1, 'step'], [1.6, 'step'], [2.3, 'open']], flash: true },
-  { len: 5.2, say: 'โรงงานของขวัญ Dream Gift Factory!', draw: reveal, cue: [[0.5, 'win'], [1.7, 'pop']], flash: true },
-  { len: 4.2, say: 'รอยยิ้มของแฟน', draw: herSmile, bars: true, cue: [[1.3, 'sparkle']] },
-  { len: 3.8, say: 'แล้วแฟนก็มีของขวัญให้ผมเหมือนกัน', draw: giveBack, bars: true, cue: [[0.4, 'blip'], [2.2, 'pop']] },
-  { len: 3.6, say: 'กล่องสีขาว ผูกโบว์สีแดง', draw: (ctx, s, t) => drawUnwrap(ctx, t, { untie: span(s, 0.7, 2), open: span(s, 2.2, 3.4) }), cue: [[0.7, 'pop'], [2.2, 'open']] },
-  { len: 3.4, say: 'AirPods 5!', draw: (ctx, s, t) => drawUnwrap(ctx, t, { untie: 1, open: 1, flip: span(s, 0.1, 1.4), play: s > 1.6 }), cue: [[0.4, 'sparkle']] },
-  { len: 4.2, say: 'ได้หูฟังใหม่แล้ว', draw: hisSmile, bars: true, cue: [[1.2, 'win']] },
-  { len: 5, say: 'ขอบคุณสำหรับของขวัญนะ', draw: together, bars: true, cue: [[1.3, 'sparkle']] },
-  { len: Infinity, say: 'สุขสันต์วันคริสต์มาส\nแตะเพื่อกลับเข้าห้อง', draw: wide, cue: [[0.1, 'bells']] },
+  { len: 3.2, draw: globeShot, cue: [[0.4, 'bells']] },
+  { len: 4.2, draw: walkIn, bars: true, cue: [[0.4, 'step'], [0.8, 'step'], [1.2, 'step'], [1.6, 'step'], [2, 'step'], [2.4, 'step'], [2.9, 'pop']] },
+  { len: 4, draw: handOver, bars: true, cue: [[0.7, 'blip'], [1.7, 'sparkle']] },
+  { len: 3.2, draw: opening, cue: [[0.6, 'step'], [1.1, 'step'], [1.6, 'step'], [2.3, 'open']], flash: true },
+  { len: 5.2, draw: reveal, cue: [[0.5, 'win'], [1.7, 'pop']], flash: true },
+  { len: 4.2, draw: herSmile, bars: true, cue: [[1.3, 'sparkle']] },
+  { len: 3.8, draw: giveBack, bars: true, cue: [[0.4, 'blip'], [2.2, 'pop']] },
+  { len: 3.6, draw: (ctx, s, t) => drawUnwrap(ctx, t, { untie: span(s, 0.7, 2), open: span(s, 2.2, 3.4) }), cue: [[0.7, 'pop'], [2.2, 'open']] },
+  { len: 3.4, draw: (ctx, s, t) => drawUnwrap(ctx, t, { untie: 1, open: 1, flip: span(s, 0.1, 1.4), play: s > 1.6 }), cue: [[0.4, 'sparkle']] },
+  { len: 4.2, draw: hisSmile, bars: true, cue: [[1.2, 'win']] },
+  { len: 5, draw: together, bars: true, cue: [[1.3, 'sparkle']] },
+  { len: 9, draw: wide, cue: [[0.1, 'bells']] },
 ];
 const FADE = 0.3;
 const st = { i: 0, s: 0, t: 0 };
@@ -268,7 +269,7 @@ let api = null;
 
 function cut(i) {
   if (i >= SHOTS.length) { api?.close?.(); return; }
-  st.i = i; st.s = 0; api?.caption?.(SHOTS[i].say);
+  st.i = i; st.s = 0;
 }
 
 export const givingScene = {
@@ -278,7 +279,7 @@ export const givingScene = {
     const shot = SHOTS[st.i], from = st.s;
     st.t += dt; st.s += dt;
     for (const [at, name] of shot.cue) if (from < at && st.s >= at) api?.sfx?.(name);
-    if (st.s >= shot.len) cut(st.i + 1);
+    if (st.s >= shot.len) cut(st.i + 1); // after the last shot this goes back to the room
   },
   draw(ctx) {
     const { i, s, t } = st, shot = SHOTS[i];
