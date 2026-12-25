@@ -6,6 +6,12 @@ import * as L from './layout.js';
 import { paintGround, drawGround, drawWater, seen } from './ground.js';
 import { house, workshop, cafe } from './houses.js';
 import { paintThings, stand } from './things.js';
+import * as Sky from './sky.js';
+import { paintLight, drawWindows, drawPuddles, drawLight, drawRain, umbrella } from './light.js';
+import { Fireworks } from './fireworks.js';
+import { newYearScene } from './newyear.js';
+import { clockTower, drawFace } from './clock.js';
+import { setRain } from '../core/audio.js';
 
 let tiles = null, cloud;
 const map = { src: '' }; // painted by preload, shown on the boards
@@ -32,8 +38,10 @@ async function preload() {
   L.POLES.forEach((o) => add(A.pole, o, 5));
   add(A.sala, L.SALA, 0); add(A.swings, L.SWINGS, 22); add(A.slide, L.SLIDE, 18); add(A.cart, L.CART, 16); add(A.isle, { x: L.ROUND.x, y: L.ROUND.y + 12 }, 0);
   L.TABLES.forEach((o) => add(A.table, o, 14));
+  const tower = stand(() => A.tower, L.CLOCK.x, L.CLOCK.y, 15);
+  PROPS.push({ ...tower, draw(g, t) { tower.draw(g); drawFace(g, L.CLOCK.x, L.CLOCK.y - 84, t); } });
   add(A.arch, { x: L.mainX(64), y: 70 }, 0);
-  cloud = clouds();
+  cloud = clouds(); paintLight();
   tiles = painted; map.src = picture();
 }
 
@@ -83,8 +91,12 @@ function picture() {
 }
 
 /* ---- drawn every frame ---- */
+let sky = Sky.look(), people = [], last = 0;
+const show = new Fireworks();
 function draw(g, t, view) {
-  drawGround(g, tiles, view); drawWater(g, t, view);
+  sky = Sky.look(); people = [];
+  setRain(sky.rain);
+  drawGround(g, tiles, view); drawPuddles(g, t, sky, view); drawWindows(g, sky, view); drawWater(g, t, view);
   if (seen({ x: 0, y: L.CANAL.y, w: L.W, h: L.CANAL.h }, view)) fish(g, t);
 }
 function fish(g, t) {
@@ -93,8 +105,22 @@ function fish(g, t) {
     g.fillStyle = ['#f2874e', '#fffaf0', '#f3bd58'][i % 3]; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y - 1, 5, 4); g.fillRect(x - s * 5 - 1, y - 1 + (Math.floor(t * 5 + i) % 2), 2, 3);
   }
 }
+/** Called by the core after each of the two is drawn. */
+function drawOver(g, c) { people.push(c); if (sky.rain > 0.12) umbrella(g, c.who, Math.round(c.x), Math.round(c.y)); }
+// On New Year's Eve and New Year's Day the neighbours let off fireworks too.
+function neighbours(g, t, view) {
+  const dt = Math.min(0.05, Math.max(0, t - last)), often = sky.night > 0.6 ? Sky.festive() : 0; last = t;
+  if (often && show.bursts.length < 3 && Math.random() < dt * often) show.launch(30 + Math.random() * 420, 30 + Math.random() * 80, { from: 290, size: 0.7 });
+  show.update(dt); show.draw(g, view.x, view.y);
+}
 function drawForeground(g, t, view) {
   wires(g, view);
+  if (sky.night < 0.5) daytime(g, t, view);
+  drawLight(g, t, sky, view, people, { color: show.skyColor, k: show.sky });
+  if (sky.rain) drawRain(g, t, sky, view);
+  neighbours(g, t, view);
+}
+function daytime(g, t, view) {
   // cloud shadows drifting over the roofs
   g.globalAlpha = 0.1;
   for (let i = 0; i < 6; i++) {
@@ -136,10 +162,12 @@ const objects = [
   spot('sala', 'ศาลา', around(L.SALA, 70, 30), 'ศาลาในสวน', 'ลมเย็นดี เหมาะกับนั่งเล่นด้วยกันตอนเย็น'),
   spot('cart', 'รถไอศกรีม', around(L.CART, 40, 44), 'รถไอศกรีม', 'กริ๊งๆ ไอศกรีมมาแล้ว รับคนละโคนไหม'),
   spot('canal', 'ดูปลา', { x: L.BRIDGE.x - 74, y: L.CANAL.y - 8, w: 40, h: 10 }, 'คลองหลังหมู่บ้าน', 'ปลาตัวเล็กว่ายมาดูว่าใครยืนอยู่ริมคลอง'),
+  clockTower,
   spot('field', 'ดูบึงบัว', { x: 270, y: 215, w: 18, h: 34 }, 'บึงบัวข้างหมู่บ้าน', 'บัวเต็มบึง ถัดไปเป็นทุ่งสีเขียวกว้างๆ'),
 ];
 
 export default {
   id: 'village', title: 'หมู่บ้านของเรา', theme: 'day', music: 'home', preload, objects,
-  place: { name: 'หมู่บ้าน', width: L.W, height: L.H, FLOOR: L.FLOOR, COLLIDERS: L.COLLIDERS, SPAWN: L.SPAWN, EXIT: L.EXIT, CATS: L.CATS, PROPS, draw, drawForeground },
+  newYear: { left: Sky.untilNewYear, scene: newYearScene },
+  place: { name: 'หมู่บ้าน', width: L.W, height: L.H, FLOOR: L.FLOOR, COLLIDERS: L.COLLIDERS, SPAWN: L.SPAWN, EXIT: L.EXIT, CATS: L.CATS, PROPS, draw, drawOver, drawForeground, leave: () => setRain(0) },
 };

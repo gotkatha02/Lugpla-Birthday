@@ -90,7 +90,8 @@ export const POLES = [[402, 806, 1022, 1200], [90, 402, 806, 1022, 1238], [178, 
   .flatMap((xs, lane) => xs.map((x) => ({ x, y: LANES[lane] - EDGE + 9, lane })));
 export const LAMPS = [[700, 420], [604, 420], [704, 1216], [844, 1216], [704, 1304], [844, 1304], [530, 590], [1240, 990]].map(([x, y]) => ({ x, y }));
 export const CART = { x: 700, y: 648 };                        // ice cream cart by the first park
-export const BOARDS = [[572, 207], [764, 610], [724, 1104]].map(([x, y]) => ({ x, y })); // village map boards
+export const BOARDS = [[572, 207], [792, 674], [724, 1104]].map(([x, y]) => ({ x, y })); // village map boards
+export const CLOCK = { x: 764, y: 610 };                       // clock tower beside our gate
 export const TABLES = [[612, 1190], [648, 1168]].map(([x, y]) => ({ x, y })); // café terrace
 
 /* ---- where feet may go ---- */
@@ -107,7 +108,7 @@ export const COLLIDERS = [
   { x: LILY.x + 8, y: LILY.y, w: LILY.w - 16, h: LILY.h }, { x: LILY.x, y: LILY.y + 10, w: LILY.w, h: LILY.h - 20 },
   ...TREES.map((o) => foot(o, 12, 7)), ...BENCHES.map((o) => foot(o, 34, 7)), ...PLANTERS.map((o) => foot(o, 24, 9)),
   ...[...CARS, OUR_CAR].map((o) => foot(o, 60, 12)), ...BIKES.map((o) => foot(o, 28, 6)), ...POLES.map((o) => foot(o, 6, 5)), ...LAMPS.map((o) => foot(o, 6, 5)),
-  ...TABLES.map((o) => foot(o, 32, 8)), foot(SALA, 72, 26), foot(SWINGS, 50, 8), foot(SLIDE, 46, 9), foot(CART, 34, 8), ...BOARDS.map((o) => foot(o, 32, 6)),
+  ...TABLES.map((o) => foot(o, 32, 8)), foot(SALA, 72, 26), foot(SWINGS, 50, 8), foot(SLIDE, 46, 9), foot(CART, 34, 8), ...BOARDS.map((o) => foot(o, 32, 6)), foot(CLOCK, 26, 9),
 ];
 
 export const SPAWN = { x: GATE.x + GATE.w / 2 - 8, y: HOME.y + HOME.h + 28, dir: 'down', partner: { x: GATE.x + GATE.w / 2 + 14, y: HOME.y + HOME.h + 28, dir: 'down' } };
